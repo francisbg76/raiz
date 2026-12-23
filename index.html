@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>De la raíz al texto</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Dos juegos para reconstruir el texto bíblico, en griego y en hebreo, desde la raíz de sus palabras."><meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><link rel="stylesheet" href="letras/letras.css">
+<style>
+:root{color-scheme:light;--ink:#1c1a19;--soft:#5f5a55;--line:#cfc8bf;--top:#7a1f2b;--dock:#f7f4ef;--gr:#1f5673;--he:#8c2f1b}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 "Gentium Book Plus",Georgia,serif;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;width:100%;max-width:860px;margin:auto;padding:clamp(22px,6vh,60px) max(16px,4vw) 24px}h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:0 0 6px;color:var(--top);text-align:center}main>p{text-align:center;color:var(--soft);margin:0 0 26px}
+.j{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}.j a{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:20px 18px 18px;text-align:center}.j a:hover,.j a:focus-visible{border-color:var(--c);background:color-mix(in srgb,var(--c) 5%,#fff)}
+.cs{display:flex;gap:4px;margin-bottom:14px;font-size:30px}.cs i{font-style:normal;width:44px;height:55px;display:grid;place-items:center;border:1.5px solid var(--c);border-radius:6px;color:var(--c);line-height:1}.cs[lang=he]{direction:rtl;font-family:"Noto Serif Hebrew",serif}.cs i:empty{border:1px dashed var(--line)}
+.j b{font-size:23px;color:var(--c)}.j span{color:var(--soft)}.j em{font-style:normal;margin-top:8px}
+footer{background:var(--dock);border-top:1px solid var(--line)}footer>div{max-width:860px;margin:auto;padding:16px max(16px,4vw) 22px}footer p{margin:0 0 10px}#av{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:0 0 12px}#av i{display:block;height:100%;width:0;background:var(--top);transition:width .3s}
+.b{display:flex;flex-wrap:wrap;gap:8px}button,label.bt{font:inherit;min-height:46px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:5px;background:#fff;color:inherit;padding:5px 16px;cursor:pointer}button.f{background:var(--top);border-color:var(--top);color:#fff;font-weight:700}:focus-visible{outline:3px solid var(--gr);outline-offset:2px}input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label.bt:focus-within{outline:3px solid var(--gr)}[hidden]{display:none!important}
+dialog{border:0;border-radius:12px;padding:20px 22px;width:min(480px,calc(100vw - 24px));color:inherit}dialog::backdrop{background:#0009}small{display:block;color:var(--soft);font-size:14.5px;margin-top:14px}
+</style></head><body>
+<main><h1>De la raíz al texto</h1><p>Reconstruye el texto bíblico, palabra por palabra.</p>
+<div class="j"><a href="griego/index.html" style="--c:var(--gr)"><div class="cs" aria-hidden="true"><i>λ</i><i>ε</i><i>γ</i><i></i></div><b>Griego</b><span>Nuevo Testamento</span><em id="g"></em></a>
+<a href="hebreo/index.html" style="--c:var(--he)"><div class="cs" lang="he" aria-hidden="true"><i></i><i>א</i><i>מ</i><i>ר</i></div><b>Hebreo</b><span>Biblia hebrea</span><em id="h"></em></a></div></main>
+<footer><div><p id="es" role="status">Comprobando si está lista para usar sin internet…</p><div id="av" hidden><i></i></div>
+<div class="b"><button id="ins" class="f" hidden>Instalar en este dispositivo</button><button id="act" class="f" hidden>Actualizar ahora</button><button id="ot" class="f" hidden>Seguir descargando</button><button id="gu">Guardar copia de mi avance</button><label class="bt">Abrir una copia<input type="file" id="ab" accept=".json,application/json"></label></div>
+<p id="ms" role="status" style="margin:10px 0 0"></p><small>Tu avance y tus notas se guardan solo en este dispositivo. Las fuentes de los textos y sus licencias están al pie de cada juego. Uso gratuito; no se permite venderlo.</small></div></footer>
+<dialog id="dl"><p id="dt"></p><div class="b"><button id="si" class="f">Reemplazar</button><button id="no">Cancelar</button></div></dialog>
+<script>{
+const $=i=>document.getElementById(i),CL={g:'raiz-griego-2',h:'raiz-texto-3'},lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const GR='MAT Mateo;MRK Marcos;LUK Lucas;JHN Juan;ACT Hechos;ROM Romanos;1CO 1 Corintios;2CO 2 Corintios;GAL Gálatas;EPH Efesios;PHP Filipenses;COL Colosenses;1TH 1 Tesalonicenses;2TH 2 Tesalonicenses;1TI 1 Timoteo;2TI 2 Timoteo;TIT Tito;PHM Filemón;HEB Hebreos;JAS Santiago;1PE 1 Pedro;2PE 2 Pedro;1JN 1 Juan;2JN 2 Juan;3JN 3 Juan;JUD Judas;REV Apocalipsis',HE='Génesis Éxodo Levítico Números Deuteronomio Josué Jueces Rut 1_Samuel 2_Samuel 1_Reyes 2_Reyes 1_Crónicas 2_Crónicas Esdras Nehemías Ester Job Salmos Proverbios Eclesiastés Cantares Isaías Jeremías Lamentaciones Ezequiel Daniel Oseas Joel Amós Abdías Jonás Miqueas Nahúm Habacuc Sofonías Hageo Zacarías Malaquías',HI='Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal'.split(' '),LG=Object.fromEntries(GR.split(';').map(x=>[x.slice(0,3),x.slice(4)])),LH=HE.split(' ').map(x=>x.replace('_',' '));
+function sitios(){let g=lee(CL.g),h=lee(CL.h);$('g').textContent=g&&g.S?`Sigues en ${LG[g.lib]} ${g.cap}:${g.ver}`:'';if(h&&h.p){const [b,c,v]=(h.ini||h.p).split('.'),i=HI.indexOf(b);$('h').textContent=i<0?'':`Sigues en ${i==18?'Salmo':LH[i]} ${c}:${v}`}else $('h').textContent=''}
+sitios();addEventListener('pageshow',sitios);
+// ---- sin internet
+const di=(t,p)=>{$('es').textContent=t;$('av').hidden=p==null;if(p!=null)$('av').firstChild.style.width=p+'%'};
+let nuevo=null,recarga=false;
+async function sinred(){if(!('serviceWorker'in navigator)){di('Este navegador no permite usar la aplicación sin internet. Ábrela en Chrome.');return}
+ navigator.storage?.persist?.().catch(()=>{});
+ navigator.serviceWorker.addEventListener('message',e=>{const m=e.data;if(m.t=='va'){$('ot').hidden=true;di(`${navigator.serviceWorker.controller&&m.ya?'Descargando la versión nueva':'Guardando en este dispositivo'}: ${m.p} %. No cierres esta pantalla.`,m.p)}else if(m.t=='falla'){di('La descarga se interrumpió. Lo que ya bajó no se pierde.');$('ot').hidden=false}});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(recarga)location.reload();else lista()});
+ try{const r=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});mira(r)}catch(e){navigator.serviceWorker.controller?lista():(di('No se pudo descargar. Revisa la conexión.'),$('ot').hidden=false)}}
+const lista=()=>di('✓ Lista para usar sin internet: griego y hebreo completos.');
+function mira(r){const ve=w=>{const f=()=>{if(w.state=='installed'&&navigator.serviceWorker.controller&&r.active&&r.active!=w){nuevo=w;di('Hay una versión nueva ya descargada.');$('act').hidden=false}else if(w.state=='activated')lista();else if(w.state=='redundant'&&!r.active){di('La descarga se interrumpió. Lo que ya bajó no se pierde.');$('ot').hidden=false}};w.addEventListener('statechange',f);f()};
+ if(r.active&&!r.installing&&!r.waiting)lista();if(r.waiting)ve(r.waiting);if(r.installing)ve(r.installing);r.addEventListener('updatefound',()=>r.installing&&ve(r.installing))}
+$('act').onclick=()=>{recarga=true;nuevo.postMessage('ya')};$('ot').onclick=()=>{$('ot').hidden=true;di('Conectando…');sinred()};
+let pide=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();pide=e;$('ins').hidden=false});$('ins').onclick=async()=>{if(!pide)return;pide.prompt();await pide.userChoice;pide=null;$('ins').hidden=true};addEventListener('appinstalled',()=>{$('ins').hidden=true});
+// ---- copias del avance
+$('gu').onclick=()=>{const d={tipo:'raiz-al-texto',fecha:new Date().toISOString(),griego:lee(CL.g),hebreo:lee(CL.h)};if(!d.griego&&!d.hebreo){$('ms').textContent='Todavía no hay avance que guardar.';return}
+ const f=new Date(),z=n=>String(n).padStart(2,'0'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`avance-raiz-${f.getFullYear()}-${z(f.getMonth()+1)}-${z(f.getDate())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);$('ms').textContent='Copia guardada en tus descargas. Ábrela en otro dispositivo para seguir allí.'};
+let copia=null;$('ab').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{copia=JSON.parse(await f.text());if(copia.tipo!='raiz-al-texto'||!(copia.griego?.S||copia.hebreo?.s))throw 0}catch{$('ms').textContent='Ese archivo no es una copia de estos juegos.';return}
+ const q=[copia.griego&&'griego',copia.hebreo&&'hebreo'].filter(Boolean).join(' y ');$('dt').textContent=`La copia es del ${new Date(copia.fecha).toLocaleDateString('es')} y trae el avance de ${q}. Va a reemplazar el que hay en este dispositivo.`;$('dl').showModal()};
+$('no').onclick=()=>$('dl').close();$('si').onclick=()=>{try{if(copia.griego)localStorage.setItem(CL.g,JSON.stringify(copia.griego));if(copia.hebreo)localStorage.setItem(CL.h,JSON.stringify(copia.hebreo));$('ms').textContent='Listo: ya tienes ese avance aquí.'}catch{$('ms').textContent='No cupo la copia en este dispositivo.'}$('dl').close();sitios()};
+sinred();
+}</script></body></html>
