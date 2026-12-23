@@ -3,9 +3,9 @@
 <title>De la raíz al texto</title>
 <meta name="claude:search" content="Juego para aprender hebreo bíblico reconstruyendo cualquier versículo de la Biblia hebrea letra por letra. Empieza con las raíces verbales en una fila de rectángulos; el jugador elige tronco, conjugación, persona, vocales y sustantivos, y las letras aparecen o caen mientras cambia la glosa en español e inglés. Al final reconoce sujeto y objeto. Se elige libro, capítulo y versículo. Tiene ayudas para mostrar espacios, lectura y traducción. Hebrew verb puzzle, parsing game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../letras/letras.css"><link rel="manifest" href="../app.webmanifest"><link rel="icon" href="../icono-192.png"><meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="../letras/letras.css"><link rel="manifest" href="../app.webmanifest"><link rel="icon" href="../icono-192.png"><meta name="theme-color" content="#f4ecdc">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17130f);--ink:light-dark(#211c1a,#f1ebe6);--soft:light-dark(#645b57,#b8ada6);--line:light-dark(#b3a9a1,#6b605a);--panel:light-dark(#f5f1f0,#241e1b);--wine:light-dark(#7a1f2b,#5b1822);
+:root{color-scheme:light dark;--bg:light-dark(#f4ecdc,#17130f);--ink:light-dark(#211c1a,#f1ebe6);--soft:light-dark(#584e45,#b8ada6);--line:light-dark(#b5a58b,#6b605a);--panel:light-dark(#e9dec9,#241e1b);--wine:light-dark(#7a1f2b,#5b1822);
 --root:light-dark(#a3271c,#ff9a88);--conj:light-dark(#1c5a82,#7cc3ee);--pers:light-dark(#3f7020,#a5d67c);--voc:light-dark(#5b4596,#c0adf7);--noun:light-dark(#2e2b2a,#e6dfda);--tron:light-dark(#7a5510,#e8bd6a);--otr:light-dark(#a3246d,#f59ac8);--peg:light-dark(#0b6b6b,#6fd0cc);--fun:light-dark(#9a4a00,#ffb574);--rel:light-dark(#38409c,#aeb5ff);--mar:light-dark(#7a1f2b,#f2a4ae)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -19,7 +19,7 @@ button,select{font:inherit;color:inherit;min-height:44px;cursor:pointer}
 </style></head><body>
 <style>
 body{min-height:100vh;display:flex;flex-direction:column}.w{width:100%;max-width:1200px;padding-inline:max(16px,3vw)}
-:root{--dock:light-dark(#f7f4ef,#221d1a)}
+:root{--dock:light-dark(#eae0cb,#221d1a)}
 header{border-bottom:1px solid var(--line)}header .w{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-block:8px}
 h1{font-size:clamp(22px,2.1vw,27px);font-weight:700;line-height:1.1;margin:0 auto 0 0;color:var(--mar)}
 .nivel{display:flex;gap:6px}.nivel button,#b-ayu{border:1px solid var(--line);border-radius:4px;background:none;padding:3px 11px;color:var(--soft);min-height:40px}.nivel [aria-pressed=true]{color:var(--mar);font-weight:700;border:1.5px solid var(--mar);background:color-mix(in srgb,var(--mar) 14%,var(--bg))}
@@ -580,4 +580,66 @@ function empieza(d){let g=d&&(d.s||d.h)?d:N;const lee=k=>{try{return JSON.parse(
  if(g&&g.s&&g.a)G=claves(g);const [i,c,v]=parte(G.p);if(!(i>=0&&v<=IDX[i][1][c-1]))G.p='Gen.1.3';if(!G.ini||!lista().includes(G.p)){G.ini=G.p;G.fin=null}cambia(G.p)}
 window.claude?.hot?.snapshot?.(()=>G);
 window.claude?.hot?.ready?window.claude.hot.ready(empieza):empieza(window.claude?.hot?.data);
-}</script></body></html>
+}</script><style>
+#ref,#cie,#asa{display:none}
+@media(max-width:600px){
+header:not(.abre) .w{flex-wrap:nowrap;gap:6px;padding-block:5px}
+header:not(.abre) h1{flex:none}header:not(.abre) h1 a{font-size:0;gap:0!important;min-width:40px;height:44px;justify-content:center}header:not(.abre) h1 svg{width:23px;height:23px}
+header:not(.abre) #elige{display:flex;order:0;flex:1;gap:6px}
+header:not(.abre) :is(#elige select,#l-has,#mo,#niv,#b-enf,#b-ayu){display:none}
+#elige #ref{width:auto;min-height:44px;font-size:18px;font-weight:700}
+header:not(.abre) #ref{display:block;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.abre #cie{display:block;order:9;flex:1 0 100%;background:var(--top,var(--mar));color:#fff;font-weight:700;margin-top:4px}
+#dock{max-height:56vh}#dock .w>div:first-child,#juego>.w>div:first-child{position:relative}
+#pis{position:absolute;right:0;top:-6px;min-height:32px!important;padding:0 10px!important;font-size:15px;background:var(--dock)}
+#pag.palabra .ora.on{--c0:calc((100cqw - 2px)/13)!important}
+#asa{display:grid;place-items:center;position:sticky;top:0;z-index:2;width:100%;min-height:26px;height:26px;padding:0;border:0;border-radius:0;background:var(--dock);touch-action:none}#asa::before{content:"";width:46px;height:5px;border-radius:3px;background:var(--soft);opacity:.55}
+body:not(.fin,.acabado) main{min-height:100vh}.desl.quieta{overflow:hidden!important}
+body:is(.fin,.acabado) #asa{display:none}#dock .w,#juego>.w{padding-block-start:0!important}#pis{top:-4px!important}
+.desl{user-select:none;-webkit-user-select:none}.desl.quieta{touch-action:none}.desl.quieta *{touch-action:none}
+body.acabado #juego{position:static!important;max-height:none!important}
+body.tira #hoja{display:block;margin-block:4px 6px!important;padding:6px 12px!important;max-height:var(--ht,124px)!important;overflow-y:auto!important;box-shadow:none;scrollbar-width:thin}
+body.tira #hoja .ci{display:none}body.tira #hoja .tx{font-size:21px;line-height:1.6;text-align:start}body.tira #hoja .tx[lang=he]{font-size:23px;line-height:1.8}body.tira #hoja .cp{font-size:1.35em}
+body.tira #col{display:block!important}body.tira #zoom{display:none}body.tira #b-hoja{margin-inline-start:0}
+body.tira #pag{padding-block:2px 6px!important}body.tira :is(.ora:not(:has(.act)),.un:not(.act)){display:none!important}body.tira .ora{padding-inline-start:0;margin:0!important}body.tira .ora>small,body.tira .ora::before{display:none}body.tira .ora .li{justify-content:center;padding-block:0}
+body.tira #jue{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}body.tira #bar{flex:none;max-width:100%}body.tira #pasos{flex:1 1 150px;min-width:0;overflow-x:auto;margin-block:0}body.tira #cuerpo{flex:1 0 100%;max-width:100%}
+body.tira.pal-sel #tab{display:block!important;margin:0;padding-block:4px}body.tira #tab .pal:not(:has(.sel)){display:none}body.tira #tab .pal{margin-inline:auto}
+#bar{margin-block:0!important;padding-block:4px!important}
+}
+</style>
+<script>
+(()=>{const $=i=>document.getElementById(i),H=document.querySelector('header'),ref=document.createElement('button'),cie=document.createElement('button'),tel=matchMedia('(max-width:600px)');
+ref.id='ref';ref.setAttribute('aria-expanded','false');cie.id='cie';cie.textContent='Listo';$('elige').insertBefore(ref,$('post'));H.querySelector('.w').append(cie);
+const abre=(v,f)=>{H.classList.toggle('abre',v);ref.setAttribute('aria-expanded',v);if(f)(v?$('lib'):ref).focus({preventScroll:true})};
+ref.onclick=()=>{abre(true,1);scrollTo(0,0)};cie.onclick=()=>abre(false,1);
+const t=s=>(s.selectedOptions[0]?.textContent||'').trim(),n=s=>t(s).match(/\d+/)?.[0]||'';let ult='';
+const pon=()=>{const z=$('has').value?t($('has')):'',m=`${t($('lib'))} ${n($('cap'))}:${n($('vrs'))}${z?'–'+z:''} ▾`;if(ref.textContent!=m){ref.textContent=m;ref.setAttribute('aria-label',m.slice(0,-2)+'. Cambiar el texto y las opciones')}};
+const B=document.body,hay=s=>document.querySelector(s);let prim=1;const CL='raiz-pagina-'+(/hebreo/.test(location.pathname)?'he':'gr');
+const ve=()=>{pon();const bh=$('b-hoja');
+ // en el teléfono la página viene encendida la primera vez; después manda lo que elija la persona
+ if(prim&&tel.matches&&hay('.un.act,.gl.sel')){prim=0;let y;try{y=localStorage.getItem(CL);localStorage.setItem(CL,'1')}catch(e){}if(!y&&bh.getAttribute('aria-pressed')!='true')bh.click()}
+ const h=$('hoja'),a=h.hidden?null:h.querySelector('.act'),ti=!!(tel.matches&&a&&!B.classList.contains('fin'));B.classList.toggle('tira',ti);B.classList.toggle('pal-sel',ti&&!!hay('#tab .gl.sel'));
+ const ac=!!(tel.matches&&$('juego')&&!a&&!$('sig').hidden);if(ac!=B.classList.contains('acabado')){B.classList.toggle('acabado',ac);if(ac)scrollTo(0,0)}
+ if(!tel.matches||H.classList.contains('abre'))return;const d=$('dock')||$('juego'),alto=d.offsetHeight,e=ti?a:hay('.un.act');if(!e)return;
+ const k=[location.hash,$('ref').textContent,[...document.querySelectorAll(ti?'#hoja button':'.un')].indexOf(e),alto,ti].join();if(k==ult)return;ult=k;
+ if(ti){scrollTo(0,0);h.style.setProperty('--ht',Math.max(76,Math.min(innerHeight*.62,innerHeight-alto-h.getBoundingClientRect().top-118))+'px');const r=e.getBoundingClientRect(),b=h.getBoundingClientRect();if(r.top<b.top+4||r.bottom>b.bottom-4)h.scrollTop+=r.top-b.top-(b.height-r.height)/2;return}
+ if(d.id!='dock')return;const r=e.getBoundingClientRect(),b=innerHeight-alto-8;if(r.top<4||r.bottom>b)scrollBy(0,r.top-Math.max(8,(b-r.height)/3))};
+new MutationObserver(ve).observe(B,{childList:true,subtree:true});addEventListener('resize',()=>{ult='';ve()});
+// la pregunta se baja y se sube con el dedo; el borde de arriba también funciona al tocarlo
+{const d=$('dock')||$('juego'),asa=document.createElement('button');asa.id='asa';asa.setAttribute('aria-label','Bajar o subir la pregunta');d.prepend(asa);d.classList.add('desl');
+let lim=null,ref0='',p=null,anula=0;const libre=()=>!tel.matches||B.classList.contains('fin')||B.classList.contains('acabado');
+const tope=()=>Math.min(d.scrollHeight,innerHeight*.86),base=()=>Math.min(d.scrollHeight,innerHeight*(d.id=='dock'?.56:.62)),fondo=()=>{const r=$('tit').getBoundingClientRect();return Math.min(base(),Math.max(74,r.bottom-d.getBoundingClientRect().top+d.scrollTop+8))};
+const aplica=()=>{if(libre()){d.style.removeProperty('max-height');d.classList.remove('quieta');asa.setAttribute('aria-expanded','true');return}
+ if(lim==null)d.style.removeProperty('max-height');else d.style.setProperty('max-height',lim+'px','important');
+ d.classList.toggle('quieta',d.scrollHeight<=d.clientHeight+2||(lim!=null&&lim<base()-4));if(lim!=null&&lim<base()-4)d.scrollTop=0;asa.setAttribute('aria-expanded',lim==null||lim>fondo()+4)};
+const pon1=v=>{lim=v;if(lim!=null)d.scrollTop=0;aplica();ve()};
+asa.onclick=()=>{if(anula){anula=0;return}pon1(lim!=null&&lim<base()-4?null:fondo())};
+d.addEventListener('pointerdown',e=>{anula=0;if(libre()||!e.isPrimary)return;if(e.target.closest('#asa')||d.classList.contains('quieta'))p={y:e.clientY,h:d.offsetHeight,id:e.pointerId,m:0}});
+d.addEventListener('pointermove',e=>{if(!p||e.pointerId!=p.id)return;const dy=e.clientY-p.y;if(!p.m){if(Math.abs(dy)<8)return;p.m=1;try{d.setPointerCapture(p.id)}catch(x){}}pon1(Math.max(fondo(),Math.min(tope(),p.h-dy)))});
+const fin=e=>{if(!p||e.pointerId!=p.id)return;if(p.m){anula=1;setTimeout(()=>anula=0,350);const f=fondo();if(lim<f+45)pon1(f);else if(lim>base()-30&&lim<=base()+12)pon1(null)}p=null};
+d.addEventListener('pointerup',fin);d.addEventListener('pointercancel',fin);
+d.addEventListener('click',e=>{if(anula){anula=0;e.stopPropagation();e.preventDefault()}},true);
+new MutationObserver(()=>{const r=$('ref').textContent;if(r!=ref0){ref0=r;lim=null}aplica()}).observe(B,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});addEventListener('resize',()=>{lim=null;aplica()});aplica()}
+H.addEventListener('change',()=>setTimeout(pon,60));pon()})();
+</script>
+</body></html>
