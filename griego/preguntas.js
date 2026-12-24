@@ -1,12 +1,11 @@
 // PREGUNTAS: se generan a partir de las funciones de OpenText y el análisis de MACULA. Las explicaciones son propuesta para revisar.
 const FUN={pre:'predicador',suj:'sujeto',com:'complemento',adj:'adjunto',neg:'adjunto',con:'conjunción',voc:'apelación',oth:'otra función',par:'partícula'};
 const CAPAS=[['V','Verbos desde la raíz'],['S','Sujeto y complemento'],['M','Modificadores: ¿cuál?, ¿de quién?'],['P','Preposiciones'],['D','Otros adjuntos, negación y partículas'],['K','Conjunciones'],['Z','Sentido (opcional)']];
-const SUB=[['x','Prefijo'],['t','Tiempo'],['v','Voz'],['m','Modo'],['p','Persona'],['c','Caso de los nombres']];
+const SUB=[['x','Prefijo'],['t','Tiempo'],['v','Voz'],['m','Modo'],['p','Persona'],['c','Caso, número y género']];
 const CAPA_DE={V:'V',S:'S',C:'S',L:'S',R:'S',0:'S',M:'M',P:'P',p:'P',A:'D',D:'D',G:'D',I:'D',K:'K'};
 const ARTIC={MS:{N:'ὁ',G:'τοῦ',D:'τῷ',A:'τὸν'},FS:{N:'ἡ',G:'τῆς',D:'τῇ',A:'τὴν'},NS:{N:'τὸ',G:'τοῦ',D:'τῷ',A:'τὸ'},MP:{N:'οἱ',G:'τῶν',D:'τοῖς',A:'τοὺς'},FP:{N:'αἱ',G:'τῶν',D:'ταῖς',A:'τὰς'},NP:{N:'τὰ',G:'τῶν',D:'τοῖς',A:'τὰ'}};
 const RESERVA={part:['ἀμήν','οὐαί','ναί','οὕτως'],nom:['θεός','κόσμος','υἱός','λόγος','ἡμέρα','ζωή','ἄνθρωπος','πνεῦμα','νόμος','χάρις'],pron:['αὐτός','ἐγώ','σύ','οὗτος','τις','ὅς'],prep:['εἰς','ἐν','ἐκ','διά','ἀπό','πρός','ἐπί','μετά','κατά','περί','ὑπό','παρά'],conj:['καί','δέ','γάρ','ἀλλά','ἵνα','ὅτι','οὖν','εἰ','ὡς','ὥστε','ἤ'],adv:['νῦν','οὕτω','ἐκεῖ','πάλιν','τότε','ἤδη','ἔτι','ὧδε']};
 const NADA={t:'No está escrito',s:'lo dice solo el verbo',nada:1};
-const azar=s=>{let h=7;for(const c of s)h=h*31+c.charCodeAt(0)|0;return()=>(h=h*1103515245+12345|0,(h>>>8)/16777216)};
 
 function armaPreguntas(Vs,LEX,PORLEMA){
  const {U,T,id}=Vs,r=azar(id),L=i=>LEX[i],cas=c=>c?CASOS[c[0]].toLowerCase():'';
@@ -20,8 +19,11 @@ function armaPreguntas(Vs,LEX,PORLEMA){
   const o=[{...op(ok),ok:1},...extra,...cand.slice(0,3-extra.length)];
   o.forEach(x=>{if(x.ok||x.no)return;const m=dest>=0?casilla(dest):0;x.no=`${x.t}, «${x.s}», no es la palabra que va aquí.${m?` Mira las casillas: hay ${m} ${m==1?'letra':'letras'}.`:''}`});
   return{k,q,c,mez:1,o,n}};
- const caso=(i,cs,n)=>{const [K,N,G]=cs,l=L(i),u=null;const F=l[3][N+(G||'')]||{};return fArt=>({k:'c',q:'¿Qué forma pide su función?',c:'¿En qué caso va?',o:['N','G','D','A',...(K=='V'?['V']:[])].map(c=>{const f=F[c]?(fArt&&ARTIC[G+N]&&ARTIC[G+N][c]?ARTIC[G+N][c]+' ':'')+F[c]:'';const ig=F[c]&&F[c]==F[K]&&c!=K;return{t:CASOS[c],s:f,gr:1,ok:c==K,no:(ig?`Aquí ${CASOS[c].toLowerCase()} y ${cas(K)} se escriben igual, pero la función pide el otro. `:'')+({N:'El nominativo es el caso del sujeto.',G:'El genitivo relaciona un nombre con otro, o sigue a ciertas preposiciones.',D:'El dativo señala a quién, con qué o dónde.',A:'El acusativo es el caso habitual del complemento directo.',V:'El vocativo sirve para llamar a alguien.'})[c]}}),n})};
- const pl=cs=>cs&&cs[1]=='P'?', en plural':'';
+ // q = palabra; nombre = '{n}' cuando concuerda con otra
+ const caso=(i,cs,n,q,nombre='')=>art=>{const [K,N,G]=cs,l=L(i),sus=/^N-/.test(U[q].m.split(' ').at(-1)),conG=!sus&&!!G,propio=sus&&/^[Α-ΩἈ-Ὧ]/.test(l[0]);
+  const real=U[q].w.replace(/̀/g,'́'),forma=(c,nu,g)=>{const f=l[3][(nu||'')+(g||'')]?.[c];return f?(art&&ARTIC[g+nu]?.[c]?ARTIC[g+nu][c]+' ':'')+f:''},forma2=(c,nu,g)=>{const f=forma(c,nu,g);return f&&c+(nu||'')+(g||'')==cs&&pelar(f)!=pelar(real)?real:f};
+  const que=conG?'caso, número y género':propio||!N?'caso':'caso y número';
+  return{k:'c',que,q:'¿Qué forma pide su función?',c:que[0].toUpperCase()+que.slice(1),h:nombre?`Concuerda con ${nombre}.`:sus&&G?`Es ${GENEROS[G]}.`:'',o:opcionesForma(cs,forma2,azar(id+i+cs),{conG,nombre,propio}),n:`${nomForma(cs,!!G)}${n}`}};
  T.forEach((t,ti)=>{
   const x=t.x,tipo=x[0];t.L=CAPA_DE[tipo];t.id=`${id}.${ti}`;t.u=x[2];t.fila=x[1];
   if(tipo=='X')return;
@@ -38,18 +40,18 @@ function armaPreguntas(Vs,LEX,PORLEMA){
   if(tipo=='p'){t.pasos=[pal('P','¿Dónde, adónde, cómo, por medio de quién…? Empieza por la preposición.','¿Qué preposición lo introduce?',li,'prep',`${l[0]}, «${l[1]}».`,[],q0)];return}
   if(tipo=='P'){const ni=x[5],cs=x[6],n=L(ni),nw=U[t.u[1]].w,na=nw.includes(' ');
    t.pasos=[pal('P','¿Dónde, adónde, cómo, por medio de quién…? Empieza por la preposición.','¿Hay una preposición? Empieza por ella.',li,'prep',`${l[0]}, «${l[1]}». Abre las casillas de su núcleo.${/’/.test(w)?' Ante vocal pierde la letra final.':''}`,[],q0),
-    pal('P',`¿${w} qué o quién?`,'¿Cuál es el núcleo de la frase?',ni,/^(αὐτός|ἐγώ|σύ|οὗτος|τις|ὅς|τίς|ἐκεῖνος|ἑαυτοῦ|ἀλλήλων)$/.test(n[0])?'pron':'nom',`${n[0]}, «${n[1]}»${na?', con su artículo':''}${pl(cs)}.`,[],t.u[1])];
-   if(cs)t.pasos.push(caso(ni,cs,`${CASOS[cs[0]]}, porque lo pide ${l[0]}.${['διά','ἐπί','κατά','μετά','παρά','περί','ὑπέρ','ὑπό','πρός'].includes(l[0])?' Con otro caso, esta preposición cambia de sentido.':''}`)(na));return}
+    pal('P',`¿${w} qué o quién?`,'¿Cuál es el núcleo de la frase?',ni,/^(αὐτός|ἐγώ|σύ|οὗτος|τις|ὅς|τίς|ἐκεῖνος|ἑαυτοῦ|ἀλλήλων)$/.test(n[0])?'pron':'nom',`${n[0]}, «${n[1]}»${na?', con su artículo':''}.`,[],t.u[1])];
+   if(cs)t.pasos.push(caso(ni,cs,`: ${l[0]} pide ${cas(cs)}.${['διά','ἐπί','κατά','μετά','παρά','περί','ὑπέρ','ὑπό','πρός'].includes(l[0])?' Con otro caso, esta preposición cambia de sentido.':''}`,t.u[1])(na));return}
   const cs=x[5],nu=x[6],vb=t.v>=0&&U[t.v].vb?U[t.v]:null,cop=vb&&/^(εἰμί|γίνομαι|ὑπάρχω)$/.test(vb.vb.lem),K=cs&&cs[0],nuc=nu>=0?nu:-1;t.nuc=nuc;
   const pron=/^(αὐτός|ἐγώ|σύ|οὗτος|τις|ὅς|τίς|ἐκεῖνος|ἑαυτοῦ|ἀλλήλων|ὁ|ὅστις)$/.test(l[0]),cuanto=/^(πᾶς|ἅπας|πολύς|ὅλος|ὀλίγος|εἷς|δύο|τρεῖς|τέσσαρες|πέντε|ἑπτά|δέκα|δώδεκα|ὅσος|οὐδείς|μηδείς)$/.test(l[0]);
   const Q={S:['¿Quién o qué {v}?','¿Hay un sujeto escrito?'],C:[cop&&K=='N'?'¿Qué o quién es?':K=='D'?'¿A quién o a qué {v}?':'¿A quién o qué {v}?','¿Hay un complemento?'],A:['¿Cuándo, cómo, con qué, a quién…?','¿Hay un adjunto sin preposición?'],L:['¿A quién se dirige?','¿Hay alguien a quien se llama?'],R:['¿Qué palabra falta aquí?','¿Qué palabra falta aquí?'],
    M:[l[0]=='ὁ'?'¿Qué artículo acompaña a {n}?':K=='G'&&!cuanto?'¿De quién o de qué {n}?':cuanto?'¿Cuánto o cuántos {n}?':cs&&cs[1]=='P'?'¿Cuáles {n}?':'¿Cuál {n}?',`¿Qué más hay dentro del ${FUN[U[q0].f]}?`]}[tipo];
   if(!vb){if(tipo=='S')Q[0]='¿De quién o de qué se habla?';if(tipo=='C')Q[0]='¿Qué se dice de ello?'}
   const nota={S:{N:'es el sujeto.',A:'el sujeto de un infinitivo va en acusativo.',G:'forma con el participio una oración aparte.'},C:{A:'es el complemento.',N:'con verbos como εἰμί, el complemento también va en nominativo.',D:'este complemento va en dativo.',G:'este complemento va en genitivo.'},A:{D:'aquí no necesita preposición.',A:'aquí no necesita preposición.',G:'aquí no necesita preposición.'},L:{V:'sirve para llamar a alguien.',N:'aquí se usa para llamar a alguien.'},M:{G:nuc>=0?'se relaciona con {n}.':'relaciona este nombre con otro.'}}[tipo]?.[K];
-  const mismo=tipo=='M'&&nuc>=0&&cs&&U[nuc].k==K;
-  t.pasos=[pal('S',Q[0],Q[1],li,pron?'pron':'nom',`${l[0]}, «${l[1]}»${art?', con su artículo':''}${pl(cs)}.`,tipo=='S'?[{...NADA,no:'Sí está escrito. Mira cuántas letras faltan.'}]:[],q0)];
+  const mismo=tipo=='M'&&nuc>=0&&cs&&U[nuc].k==K,mq=U[q0].m.split(' ').at(-1),mn=nuc>=0?U[nuc].m.split(' ').at(-1).replace(/-[CS]$/,'').split('-').at(-1):'',conc=mismo&&mn.slice(1)==cs.slice(1)&&!(K=='G'&&/^[NP]-/.test(mq));
+  t.pasos=[pal('S',Q[0],Q[1],li,pron?'pron':'nom',`${l[0]}, «${l[1]}»${art?', con su artículo':''}.`,tipo=='S'?[{...NADA,no:'Sí está escrito. Mira cuántas letras faltan.'}]:[],q0)];
   t.pasos[0].k=t.L;
-  if(cs)t.pasos.push(caso(li,cs,`${CASOS[K]} ${NUMEROS[cs[1]]||''}: ${mismo?'concuerda con {n}.':nota||'lo pide su función en la oración.'}`)(art));
+  if(cs)t.pasos.push(caso(li,cs,`: ${conc?'concuerda con {n}.':nota||'lo pide su función en la oración.'}`,q0,conc&&!/^N-/.test(mq)?'{n}':'')(art));
  });
  return T;
 }

@@ -120,7 +120,7 @@ function hoja(){
 }
 // ---- taller del verbo
 const NOM={r:'raíz',x:'prefijo',t:'tiempo',v:'voz',m:'modo',p:'persona'};
-const nomPz=(k,l,b)=>{const fin=l.some(x=>x.k=='p');if(k=='p')return b.M=='P'?'caso':NOM.p;if(k=='m'){const m={I:'aumento',P:'participio',N:'infinitivo',O:'optativo'}[b.M]||'modo';return fin?(b.M=='P'?'participio y caso':m+' y persona'):m}return NOM[k]};
+const nomPz=(k,l,b)=>{const fin=l.some(x=>x.k=='p');if(k=='p')return b.M=='P'?'forma':NOM.p;if(k=='m'){const m={I:'aumento',P:'participio',N:'infinitivo',O:'optativo'}[b.M]||'modo';return fin?(b.M=='P'?'participio y forma':m+' y persona'):m}return NOM[k]};
 let mesa={};                                             // casilla -> elemento, para mover cada letra desde donde estaba
 function dibuja(t,tm,mover){
  const pie=$('pie'),b=t.vb,L=vivas(b,tm),antes={};
@@ -151,7 +151,7 @@ function taller(anima){
  if(anima&&cambia(b,n))mueve(t,n);else if(previo!=clave){clearTimeout(reloj);dibuja(t,2*n)}
  previo=clave;
  $('eq').innerHTML=(espera?(b.eq[n]?`<span lang="grc">${b.eq[n]}</span>`:pelar(b.fr[2*n])!=pelar(b.fr[2*n-2])?'':'<span class="nl">Este paso no añade letras.</span>')+(b.ac[n]?`<span class="nl">${b.ac[n]}</span>`:''):'')+(b.duda?'<span class="nl">Forma dudosa: las reglas no la dividen con seguridad.</span>':'');
- const et=k=>k<0?'Raíz':t.pasos[k].caso?'Caso':nomPaso(t.pasos[k].k);
+ const et=k=>k<0?'Raíz':t.pasos[k].caso?'Forma':nomPaso(t.pasos[k].k);
  $('his').innerHTML=[-1,...t.pasos.keys()].map(k=>{const ya=k<n,c=k<0?'r':t.pasos[k].k,w=ya?b.fr[2*k+2]:'';
   return ya?`<li><button data-h="${k+1}" style="--c:${k>=0&&gris(t,k)?'var(--soft)':`var(--${c})`}"${k<0?' title="Empezar desde la raíz"':''}><small>${et(k)}</small><em lang="grc">${w}</em><span class="reg">${b.reg[k+1]}</span></button></li>`:`<li><span class="s${k==i?' ah':''}" style="--c:var(--${c})"><small>${et(k)}</small><em>…</em></span></li>`}).join('');
 }
@@ -164,7 +164,7 @@ let pista={k:'',n:0};
 function ponPista(t,i,p){
  const k=t.id+':'+i,e=$('ped');if(pista.k!=k)pista={k,n:0};
  if(espera){e.textContent='';return}
- if(!t.vb||p.caso){e.textContent=p.h||(p.k=='c'?'Las letras que faltan entran con el caso.':'');if(!t.vb)return}
+ if(!t.vb||p.caso){e.textContent=pon(p.h||'',t);if(!t.vb)return}
  else e.textContent='';
  const n=p.caso?pista.n&&2:Math.max(pista.n,E.pis?1:0);
  if(n&&!p.caso)e.append(p.h+' ');
@@ -174,6 +174,7 @@ function ponPista(t,i,p){
 function pregunta(){
  const t=enCurso(),fin=!t;$('dock').classList.toggle('fin',fin);
  $('b-sal').disabled=$('res').disabled=fin||!!espera;$('s4').hidden=!varios()||!t||t.L=='Z';if(varios()&&t)$('s4').textContent=`Todo el versículo ${t.vs.split('.')[2]}`;$('des').disabled=!his.length;$('rei').disabled=!espera&&!T.some(t=>E.S[t.id]);$('sig').hidden=!espera&&!fin;$('ops').hidden=!!espera;$('msa').hidden=true;$('b-sal').setAttribute('aria-expanded','false');
+ $('ops').classList.remove('forma');
  if(fin){$('dock').style.setProperty('--ca','var(--top)');
   const z=!E.on.Z&&SE.length;
   $('resu').innerHTML=marcador()+resumen();const rp=porRepasar().length;
@@ -182,10 +183,11 @@ function pregunta(){
  }
  $('resu').innerHTML='';
  const i=espera?espera.i:eff(t),p=t.pasos[i];$('dock').style.setProperty('--ca',`var(--${colT(t,i)})`);
- $('capt').textContent=(varios()&&t.vs?t.vs.split('.').slice(1).join(':')+' · ':'')+(t.vb?`Paso ${t.pasos.slice(0,i+1).filter(p=>!p.auto).length} de ${t.pasos.filter(p=>!p.auto).length}`:nomPaso(t.L)+(p.k=='c'?': caso':''));
+ $('capt').textContent=(varios()&&t.vs?t.vs.split('.').slice(1).join(':')+' · ':'')+(t.vb?`Paso ${t.pasos.slice(0,i+1).filter(p=>!p.auto).length} de ${t.pasos.filter(p=>!p.auto).length}`:(p.k=='c'?nomPaso(t.L).split(':')[0]+': '+p.que:nomPaso(t.L)));
  $('tit').textContent=pon(E.modo=='q'?p.q:p.c,t);
  ponPista(t,i,p);
  if(espera){$('msg').innerHTML=`<p>${espera.salta?'<b>Respuesta:</b> ':''}${espera.n}</p>${espera.gan&&E.pun?`<p class="gan">${espera.gan}</p>`:''}`;$('sig').textContent='Siguiente';return}
+ $('ops').classList.toggle('forma',p.k=='c'||!!p.caso);
  const op=p.o.map((o,k)=>({...o,k})),l=p.mez?mezcla(op,t.id+i):op;
  $('ops').innerHTML=l.map(o=>`<button data-o="${o.k}"${mal.has(o.k)?' class="no"':''}><span${o.g?' class="gr" lang="grc"':''}>${o.t}</span>${o.s?`<small${o.gr?' lang="grc"':''}>${o.s}</small>`:''}</button>`).join('');
  $('msg').innerHTML='';
@@ -256,7 +258,7 @@ function marcador(){
  const mj=o.l.every(x=>E.M[x.id])?o.l.reduce((a,x)=>a+E.M[x.id].p,0)+(varios()?E.M[claveP()]?.p||0:0):0,k=Object.keys(E.M),ve=k.filter(x=>x[0]!='~').length;
  return `<p class="mar"><b>${pl(o.tot,'punto')}</b> · ${Math.round(o.b/o.n*100)} % a la primera${mj>o.tot?` · tu mejor resultado aquí: ${mj}`:''}</p><p class="des">Preguntas ${o.pre} · palabras sin fallos ${o.pal} · ${varios()?'versículos':'versículo'} ${o.ver}${varios()?` · pasaje ${o.pas}`:''}${o.lleno?'':'. Lo saltado no suma, ni cuenta como completo'}.</p>${ve?`<p class="des">En total: ${k.reduce((a,x)=>a+E.M[x].p,0)} puntos en ${pl(ve,'versículo')}, contando solo tu mejor resultado en cada uno.</p>`:''}`;
 }
-const GRUPOS=[['x','Prefijo'],['t','Tiempo'],['v','Voz'],['m','Modo'],['p','Persona'],['c','Caso'],['S','Sujeto y complemento'],['M','Modificadores'],['P','Preposiciones'],['D','Adjuntos, negación y partículas'],['K','Conjunciones']];
+const GRUPOS=[['x','Prefijo'],['t','Tiempo'],['v','Voz'],['m','Modo'],['p','Persona'],['c','Caso, número y género'],['S','Sujeto y complemento'],['M','Modificadores'],['P','Preposiciones'],['D','Adjuntos, negación y partículas'],['K','Conjunciones']];
 const porRepasar=()=>T.filter(t=>t.L!='Z'&&Object.values(E.R[t.id]||{}).some(r=>r!='b'));
 function resumen(){
  const G={};let tot=0,nf=0,nv=0;
@@ -283,7 +285,7 @@ function avanza(t,i,{sk=false,el=null,n=null,salta=false}={}){
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.f){foto();if(b.dataset.f=='rp'){for(const t of porRepasar()){E.S[t.id]={i:0,sk:{},f:E.on[t.L]?0:1};borra(t)}E.foco=E.niv=null;limpia();previo=null;pinta()}else if(b.dataset.f=='Z'){E.on.Z=1;E.niv=null;pinta()}else{for(const t of T){delete E.S[t.id];borra(t)}E.foco=E.niv=null;pinta();$('dlg').showModal()}return}
  const t=actual(),i=eff(t),p=t.pasos[i],k=+b.dataset.o,o=p.o[k];
- if(o.ok)avanza(t,i,{el:p.lib?k:null,n:p.n+grave(t,i)});else{mal.add(k);anota(t,i,'f');guardar();b.className='no';$('msg').innerHTML=`<p><b>Todavía no.</b> ${o.no}</p>`}};
+ if(o.ok)avanza(t,i,{el:p.lib?k:null,n:p.n+grave(t,i)});else{mal.add(k);anota(t,i,'f');guardar();b.className='no';$('msg').innerHTML=`<p><b>Todavía no.</b> ${pon(o.no||'',t)}</p>`}};
 const siguiente=()=>{if(espera){const t=enCurso();limpia();if(hecha(t))E.niv=null;pinta()}else if(!actual()){mueveVerso(1)}};
 $('sig').onclick=siguiente;
 $('res').onclick=()=>{const t=actual(),i=eff(t),p=t.pasos[i];if(p.lib){$('msg').innerHTML='<p>Esta pregunta no tiene una respuesta correcta. Puedes saltarla.</p>';return}
