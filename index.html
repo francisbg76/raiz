@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>De la raíz al texto</title><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Dos juegos para reconstruir el texto bíblico, en griego y en hebreo, desde la raíz de sus palabras."><meta name="theme-color" content="#f4ecdc">
+<meta name="description" content="Dos juegos para reconstruir el texto bíblico, en griego y en hebreo, desde la raíz de sus palabras."><meta name="author" content="Jorge Blanco"><meta name="theme-color" content="#f4ecdc">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><link rel="stylesheet" href="letras/letras.css">
 <style>
 :root{color-scheme:light;--ink:#1c1a19;--soft:#584f46;--line:#cbbda3;--top:#7a1f2b;--dock:#eae0cb;--gr:#1f5673;--he:#8c2f1b}
@@ -18,7 +18,7 @@ dialog{border:0;border-radius:12px;padding:20px 22px;width:min(480px,calc(100vw 
 <a href="hebreo/index.html" style="--c:var(--he)"><div class="cs" lang="he" aria-hidden="true"><i></i><i>א</i><i>מ</i><i>ר</i></div><b>Hebreo</b><span>Biblia hebrea</span><em id="h"></em></a></div></main>
 <footer><div><p id="es" role="status">Comprobando si está lista para usar sin internet…</p><div id="av" hidden><i></i></div>
 <div class="b"><button id="ins" class="f" hidden>Instalar en este dispositivo</button><button id="act" class="f" hidden>Actualizar ahora</button><button id="ot" class="f" hidden>Seguir descargando</button><button id="gu">Guardar copia de mi avance</button><label class="bt">Abrir una copia<input type="file" id="ab" accept=".json,application/json"></label></div>
-<p id="ms" role="status" style="margin:10px 0 0"></p><small>Tu avance y tus notas se guardan solo en este dispositivo. Las fuentes de los textos y sus licencias están al pie de cada juego. Uso gratuito; no se permite venderlo.</small></div></footer>
+<p id="ms" role="status" style="margin:10px 0 0"></p><small>Tu avance y tus notas se guardan solo en este dispositivo. Las fuentes de los textos y sus licencias están al pie de cada juego. </small><small><b>Idea y concepto: Jorge Blanco, 2026.</b> Uso personal y educativo gratuito, citando al autor. No se permite venderla ni publicar versiones modificadas sin su permiso. Los textos y datos de terceros conservan sus propias licencias.</small></div></footer>
 <dialog id="dl"><p id="dt"></p><div class="b"><button id="si" class="f">Reemplazar</button><button id="no">Cancelar</button></div></dialog>
 <script>{
 const $=i=>document.getElementById(i),CL={g:'raiz-griego-2',h:'raiz-texto-3'},lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
