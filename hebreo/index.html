@@ -63,7 +63,7 @@ h1{font-size:clamp(22px,2.1vw,27px);font-weight:700;line-height:1.1;margin:0 aut
 <main class="w">
 <p id="car" role="status">Cargando el texto…</p>
 <div id="jue" hidden>
-<div id="bar"><button id="b-hoja" aria-pressed="false">Página</button><button id="rei" aria-label="Reiniciar este versículo" title="Volver al punto de partida"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.5A7 7 0 1 1 3 10.5M4 2.5v4.2h4.2"/></svg><span>Reiniciar</span></button><div id="vs" role="group" aria-label="Versículos del pasaje" hidden></div><small id="auto" hidden>Versión automática, sin revisar</small></div>
+<div id="bar"><button id="b-hoja" aria-pressed="false">Página</button><button id="rei" aria-label="Reiniciar este versículo" title="Volver al punto de partida"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.5A7 7 0 1 1 3 10.5M4 2.5v4.2h4.2"/></svg><span>Reiniciar</span></button><div id="vs" role="group" aria-label="Versículos del pasaje" hidden></div><small id="auto" hidden>Versión automática, sin revisar</small><span id="pyt"><b id="pts"></b><button id="b-son" aria-label="Sonidos"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h3l4 3.4V4.6L6 8z"/><path class="si" d="M13 7.4a3.7 3.7 0 0 1 0 5.2M15.3 5a7 7 0 0 1 0 10"/><path class="no" d="m13.2 8 4 4m0-4-4 4"/></svg></button></span></div>
 <ol id="pasos" aria-label="Categorías"></ol>
 <div id="cuerpo"><section id="hoja" hidden aria-label="Página: el texto hebreo que llevas construido"></section>
 <style>
@@ -102,12 +102,16 @@ dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:m
 select{width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:7px;padding:4px 8px;font-size:16px}
 .int{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.int input{width:22px;height:22px;accent-color:var(--wine);flex:none}
 @media(max-width:700px){#juego>.w{grid-template-columns:minmax(0,1fr);padding-block:10px;gap:2px}.acc{flex-direction:row;justify-content:space-between;margin-top:6px;border-top:1px solid var(--line)}.acc>button{padding:2px 4px}h2{font-size:20px}#tit{padding:3px 9px 4px;font-size:17.5px}#capt{font-size:15px}#ped{line-height:1.25}#ops{gap:6px;margin-top:8px}#ops button{padding:4px 11px}#msg .f{font-size:25px}.pal{scroll-margin:8px 0 56vh}}
+#pyt{margin-inline-start:auto;display:flex;align-items:center;gap:6px;flex:none}#auto:not([hidden])+#pyt{margin-inline-start:0}#pts{color:var(--mar);font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}#b-son{min-width:44px;min-height:40px;padding:3px;display:grid;place-items:center;color:var(--mar);border:1px solid var(--line);border-radius:4px;background:none}#b-son[aria-pressed=false]{color:var(--soft)}#b-son[aria-pressed=true] .no,#b-son[aria-pressed=false] .si{display:none}
+#msg .gan{color:var(--mar);font-weight:700;font-size:16px;margin-top:4px}#resu p{margin:10px 0 0}#resu .mar{font-size:21px}#resu .mar b{color:var(--mar)}#resu .des{margin-top:2px;color:var(--soft)}
+#oir{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-inline-start:32px;color:var(--soft)}#oir button{min-height:40px;padding:3px 11px;border:1px solid var(--line);border-radius:4px;background:none}
+@media(max-width:600px){#pyt{float:right;margin:-6px 0 2px 8px!important;gap:2px}#pts{font-size:15.5px}#b-son{border:0;min-height:34px;min-width:40px}}
 hr{border:0;border-top:1.5px solid var(--line);margin:10px 0 12px}
 footer{color:var(--soft);font-size:14px;padding-block:14px 28px;border-top:1.5px solid var(--line)}
 </style>
 </div>
 </main>
-<section id="juego" aria-label="Pregunta"><div class="w"><div><div id="capt"></div><h2 id="tit"></h2><p id="ped"></p><div id="ops"></div><div id="msg" aria-live="polite"></div><button id="sig" hidden></button></div>
+<section id="juego" aria-label="Pregunta"><div class="w"><div><div id="capt"></div><h2 id="tit"></h2><p id="ped"></p><div id="resu"></div><div id="ops"></div><div id="msg" aria-live="polite"></div><button id="sig" hidden></button></div>
 <div class="acc"><button id="resp">Ver la respuesta</button><button id="des">Deshacer</button></div></div></section>
 <div class="w" id="fin"><section id="notas" hidden aria-label="Marcas exegéticas y tus notas"></section>
 <style>
@@ -124,7 +128,8 @@ footer{color:var(--soft);font-size:14px;padding-block:14px 28px;border-top:1.5px
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Ayudas</h2>
 <label class="int"><input type="checkbox" id="a-esp">Marcar los espacios</label>
 <label class="int"><input type="checkbox" id="a-lec">Lectura en letras latinas</label>
-<label class="int"><input type="checkbox" id="a-ver">Traducción del versículo</label>
+<label class="int"><input type="checkbox" id="c-pun">Mostrar el puntaje</label>
+<label class="int"><input type="checkbox" id="c-son">Sonidos</label><div id="oir" role="group" aria-label="Oír los sonidos"><span>Oír:</span><button data-s="ok">respuesta</button><button data-s="palabra">palabra</button><button data-s="verso">versículo</button><button data-s="pasaje">pasaje</button></div>
 <hr><h3>Glosa de cada palabra</h3>
 <div class="fil"><label for="g-v">Verbos</label><select id="g-v"></select></div>
 <div class="fil"><label for="g-s">Sustantivos</label><select id="g-s"><option value="0">oculta</option><option value="9">visible</option></select></div>
@@ -134,6 +139,7 @@ footer{color:var(--soft);font-size:14px;padding-block:14px 28px;border-top:1.5px
 <p style="font-size:15px;color:var(--soft);margin:4px 0 0">También puedes tocar una glosa del tablero para ocultarla o mostrarla.</p>
 <p id="avi" hidden></p><button id="cer">Listo</button></dialog>
 
+<script src="puntaje.js"></script>
 <script type="application/json" id="indice">[["Gen",[31,25,24,26,32,22,24,22,29,32,32,20,18,24,21,16,27,33,38,18,34,24,20,67,34,35,46,22,35,43,54,33,20,31,29,43,36,30,23,23,57,38,34,34,28,34,31,22,33,26],{"31":[47]}],["Exod",[22,25,22,31,23,30,29,28,35,29,10,51,22,31,27,36,16,27,25,26,37,30,33,18,40,37,21,43,46,38,18,35,23,35,35,38,29,31,43,38],{}],["Lev",[17,16,17,35,26,23,38,36,24,20,47,8,59,57,33,34,16,30,37,27,24,33,44,23,55,46,34],{}],["Num",[54,34,51,49,31,27,89,26,23,36,35,16,33,45,41,35,28,32,22,29,35,41,30,25,19,65,23,31,39,17,54,42,56,29,34,13],{}],["Deut",[46,37,29,49,33,25,26,20,29,22,32,31,19,29,23,22,20,22,21,20,23,29,26,22,19,19,26,69,28,20,30,52,29,12],{}],["Josh",[18,24,17,24,15,27,26,35,27,43,23,24,33,15,63,10,18,28,51,9,45,34,16,33],{}],["Judg",[36,23,31,24,31,40,25,35,57,18,40,15,25,20,20,31,13,31,30,48,25],{}],["Ruth",[22,23,18,22],{}],["1Sam",[28,36,21,22,12,21,17,22,27,27,15,25,23,52,35,23,58,30,24,42,16,23,28,23,44,25,12,25,11,31,13],{}],["2Sam",[27,32,39,12,25,23,29,18,13,19,27,31,39,33,37,23,29,32,44,26,22,51,39,25],{}],["1Kgs",[53,46,28,20,32,38,51,66,28,29,43,33,34,31,34,34,24,46,21,43,29,54],{}],["2Kgs",[18,25,27,44,27,33,20,29,37,36,20,22,25,29,38,20,41,37,37,21,26,20,37,20,30],{}],["1Chr",[54,55,24,43,41,66,40,40,44,14,47,41,14,17,29,43,27,17,19,8,30,19,32,31,31,32,34,21,30],{}],["2Chr",[18,17,17,22,14,42,22,18,31,19,23,16,23,14,19,14,19,34,11,37,20,12,21,27,28,23,9,27,36,27,21,33,25,33,27,23],{}],["Ezra",[11,70,13,24,17,22,28,36,15,44],{"4":[8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24],"5":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"6":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],"7":[12,13,14,15,16,17,18,19,20,21,22,23,24,25,26]}],["Neh",[11,20,38,17,19,19,72,18,37,40,36,47,31],{}],["Esth",[22,23,15,17,14,14,10,17,32,3],{}],["Job",[22,13,26,21,27,30,21,22,35,22,20,25,28,22,35,22,16,21,29,29,34,30,17,25,6,14,23,28,25,31,40,22,33,37,16,33,24,41,30,32,26,17],{}],["Ps",[6,12,9,9,13,11,18,10,21,18,7,9,6,7,5,11,15,51,15,10,14,32,6,10,22,12,14,9,11,13,25,11,22,23,28,13,40,23,14,18,14,12,5,27,18,12,10,15,21,23,21,11,7,9,24,14,12,12,18,14,9,13,12,11,14,20,8,36,37,6,24,20,28,23,11,13,21,72,13,20,17,8,19,13,14,17,7,19,53,17,16,16,5,23,11,13,12,9,9,5,8,29,22,35,45,48,43,14,31,7,10,10,9,8,18,19,2,29,176,7,8,9,4,8,5,6,5,6,8,8,3,18,3,3,21,26,9,8,24,14,10,8,12,15,21,10,20,14,9,6],{}],["Prov",[33,22,35,27,23,35,27,36,18,32,31,28,25,35,33,33,28,24,29,30,31,29,35,34,28,28,27,28,27,33,31],{}],["Eccl",[18,26,22,17,19,12,29,17,18,20,10,14],{}],["Song",[17,17,11,16,16,12,14,14],{}],["Isa",[31,22,26,6,30,13,25,23,20,34,16,6,22,32,9,14,14,7,25,6,17,25,18,23,12,21,13,29,24,33,9,20,24,17,10,22,38,22,8,31,29,25,28,28,25,13,15,22,26,11,23,15,12,17,13,12,21,14,21,22,11,12,19,11,25,24],{}],["Jer",[19,37,25,31,31,30,34,23,25,25,23,17,27,22,21,21,27,23,15,18,14,30,40,10,38,24,22,17,32,24,40,44,26,22,19,32,21,28,18,16,18,22,13,30,5,28,7,47,39,46,64,34],{"10":[11]}],["Lam",[22,22,66,22,22],{}],["Ezek",[28,10,27,17,17,14,27,18,11,22,25,28,23,23,8,63,24,32,14,44,37,31,49,27,17,21,36,26,21,26,18,32,33,31,15,38,28,23,29,49,26,20,27,31,25,24,23,35],{}],["Dan",[21,49,33,34,30,29,28,27,27,21,45,13],{"2":[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],"3":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33],"4":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34],"5":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30],"6":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29],"7":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]}],["Hos",[9,25,5,19,15,11,16,14,17,15,11,15,15,10],{}],["Joel",[20,27,5,21],{}],["Amos",[15,16,15,13,27,14,17,14,15],{}],["Obad",[21],{}],["Jonah",[16,11,10,11],{}],["Mic",[16,13,12,14,14,16,20],{}],["Nah",[14,14,19],{}],["Hab",[17,20,19],{}],["Zeph",[18,15,20],{}],["Hag",[15,23],{}],["Zech",[17,17,10,14,11,15,14,23,17,12,17,14,9,21],{}],["Mal",[14,17,24],{}]]</script>
 <script type="application/json" id="sint">{"FUN": [["sujeto", "Es quien hace la acción, o de quien se dice algo. Normalmente concuerda con el verbo."], ["objeto", "Es lo que recibe la acción del verbo. A veces va marcado con אֶת."], ["complemento", "Añade un dato: a quién, dónde, cuándo, cómo. A menudo empieza por una preposición."], ["predicado", "Es lo que se dice del sujeto cuando no hay verbo escrito: «es buena»."], ["conector", "Une esta oración con la anterior."]], "REL": [["avanza", "La narración da un paso más. Su señal habitual es el wayyiqtol.", "וַיַּעַשׂ אֱלֹהִים", "e hizo Dios", "and God made", "Gen.1.7"], ["contenido", "Dice qué se dijo, se vio o se supo.", "כִּי עֵירֹם אָתָּה", "que estás desnudo", "that you are naked", "Gen.3.11"], ["contraste", "Pone una cosa frente a otra. Suele empezar por ו y una palabra que no es el verbo.", "וְאֶל־קַיִן וְאֶל־מִנְחָתוֹ לֹא שָׁעָה", "pero a Caín y a su ofrenda no miró", "but Cain and his offering he did not regard", "Gen.4.5"], ["causa", "Da la razón de algo. Su señal más común es כִּי, «porque».", "כִּי לֹא הִמְטִיר", "porque no había hecho llover", "for he had not caused it to rain", "Gen.2.5"], ["propósito", "Dice para qué. A menudo es לְ con un infinitivo.", "לְהַבְדִּיל", "para separar", "to separate", "Gen.1.14"], ["condición", "Pone un «si». Su señal más común es אִם.", "אִם־תֵּיטִיב", "si haces bien", "if you do well", "Gen.4.7"], ["descripción", "Dice algo más de un nombre. Su señal es אֲשֶׁר, «que».", "אֲשֶׁר עָשָׂה", "que había hecho", "that he had made", "Gen.1.31"], ["cierre", "Resume o concluye la unidad, sin añadir otra acción.", "יוֹם שֵׁנִי", "día segundo", "a second day", "Gen.1.8"]]}</script>
 <script type="application/json" id="datos">{"3":{"n":"1:3","es":"Y dijo Dios: «Haya luz». Y hubo luz.","en":"And God said, “Let there be light.” And there was light.","w":{"1":{"t":"v","r":"אמר","lee":"vayómer","g":[0,["idea de decir","idea of saying"],["decir","to say"],["y […] dijo","and […] said"],["y él dijo","and he said"]],"q":{"1":[["qal","אָמַר","decir","to say",""],["nifal","נֶאֱמַר","ser dicho","to be said",""],["piel",null,"","",""],["pual",null,"","",""],["hifil","הֶאֱמִיר","declarar","to declare","Forma modelo: no aparece escrita así en la Biblia hebrea. Solo aparece en Deuteronomio 26, y su sentido se discute."],["hofal",null,"","",""],["hitpael","הִתְאַמֵּר","jactarse","to boast","Forma modelo: no aparece escrita así en la Biblia hebrea. Solo aparece en Salmo 94:4."]],"2":[["perfecto","אָמַר","dijo","he said",""],["weqatal","וְאָמַר","y dirá","and he will say",""],["imperfecto","יֹאמַר","dirá","he will say",""],["wayyiqtol","וַיֹּאמֶר","y dijo","and he said",""],["yusivo","יֹאמַר","que diga","let him say","Se escribe igual que el imperfecto."],["cohortativo","אֹמְרָה","quiero decir","let me say",""],["imperativo","אֱמֹר","¡di!","say!",""],["participio","אֹמֵר","que dice","saying",""],["infinitivo constructo","אֱמֹר","decir","to say",""],["infinitivo absoluto","אָמוֹר","decir (refuerza al verbo)","saying",""]],"3":[["yo","וָאֹמַר","y dije","and I said",""],["tú (m.)","וַתֹּאמֶר","y dijiste","and you said",""],["tú (f.)","וַתֹּאמְרִי","y dijiste","and you said",""],["él","וַיֹּאמֶר","y él dijo","and he said",""],["ella","וַתֹּאמֶר","y ella dijo","and she said","Se escribe igual que «tú (m.)»."],["nosotros","וַנֹּאמֶר","y dijimos","and we said",""],["ustedes (m.)","וַתֹּאמְרוּ","y ustedes dijeron","and you said",""],["ustedes (f.)","וַתֹּאמַרְנָה","y ustedes dijeron","and you said",""],["ellos","וַיֹּאמְרוּ","y ellos dijeron","and they said",""],["ellas","וַתֹּאמַרְנָה","y ellas dijeron","and they said",""]],"4":[["וְיֹאמַר","וְיֹאמַר","y dirá","and he will say","Con shewá bajo la ו es solo «y», no wayyiqtol."],["וַיֹּאמֶר","וַיֹּאמֶר","y dijo","and he said",""],["וַיֹּאמַר","וַיֹּאמַר","y dijo","and he said","Es la forma que toma en pausa, al final de una frase."]]},
@@ -319,11 +325,11 @@ function pinta(){
   const e=nivelG(w),g=e?p.g[Math.min(e,p.g.length-1)]:N,ap=alc(w)>0,L=G.a.lec&&p.lee&&(p.t=='v'?vocal(w):hay(base(w),w)&&(!p.q[7]||hay(7,w))),q=f<8?w==S.sel:f==9?un(w)==S.sel:f==10&&P.o[S.sel][0].includes(w),U=un(w),fn=!fin?'':U<0?(p.fn||p.t=='v'?`<small class="fn v">${p.fn||'verbo'}</small>`:''):hay(9,U)?`<small class="fn${nuevo=='9-'+U?' nu':''}">${P.u[U][1]}</small>`:'';
   const mk=fin?P.mk.filter(m=>m[1]==w&&hay(11,m[0]*1000+w)):[];
   return `<div class="pal"><div class="fila">${cs}</div>${mk.length?`<span class="mks">${mk.map(m=>nu(m[0],nuevo=='11-'+(m[0]*1000+w))).join('')}</span>`:''}<button class="gl${q?' sel':''}" data-g="${w}" style="--c:var(--${C[Math.min(f,10)]});--e:${w<K.length?'var(--t)':'0px'}" aria-label="Palabra ${w}: ${g?(g[0]||g[1])+', ocultar glosa':'mostrar glosa'}"><span class="n">${w}</span>${g?(G.a.i!='en'?(g[0]?`<b lang="es">${g[0]}</b>`:G.a.i=='es'?`<em lang="en">${g[1]}</em>`:''):'')+(G.a.i!='es'?`<em lang="en">${g[1]}</em>`:''):ap?'<em>·  ·  ·</em>':''}${L?`<small>${p.lee}</small>`:''}${fn}</button></div>`}).join('');
- $('ver').hidden=!(G.a.ver||fx)||P.auto;
+ $('ver').hidden=!fx||P.auto;
  $('ver').innerHTML=(G.a.i!='en'?`<b lang="es">${P.es}</b> `:'')+(G.a.i!='es'?`<em lang="en">${P.en}</em>`:'');
  $('ora').hidden=f<10||!P.o.length;
  $('ora').innerHTML=!fin?'':P.o.map((x,i)=>{const r=hay(10,i),t=x[0].map(w=>{const z=P.fu[w-1];return z[0]+z[1].replace(/[׀]/,' ׀')}).join(' ').replace(/־ /g,'־');
-  return `<li class="${f==10&&i==S.sel?'ya ':''}${r&&x[1]=='contenido'?'sub':''}"><span class="he">${t}</span><span class="rl${r?' on':''}${nuevo=='10-'+i?' nu':''}">${r?x[1]:'oración '+(i+1)}</span><span class="tr">${G.a.ver||fx?(G.a.i!='en'?`<b lang="es">${x[3]}</b> `:'')+(G.a.i!='es'?`<em lang="en">${x[4]}</em>`:''):''}</span></li>`}).join('');
+  return `<li class="${f==10&&i==S.sel?'ya ':''}${r&&x[1]=='contenido'?'sub':''}"><span class="he">${t}</span><span class="rl${r?' on':''}${nuevo=='10-'+i?' nu':''}">${r?x[1]:'oración '+(i+1)}</span><span class="tr">${fx?(G.a.i!='en'?`<b lang="es">${x[3]}</b> `:'')+(G.a.i!='es'?`<em lang="en">${x[4]}</em>`:''):''}</span></li>`}).join('');
  $('resp').disabled=fx;$('des').disabled=!S.h.length;
  const sig=sigue();$('sig').hidden=!(fx&&sig);if(sig)$('sig').textContent='Seguir con '+(sig.fin?`${nombre(sig.ini)} hasta ${corto(sig.ini,sig.fin)}`:nombre(sig.ini));
  $('juego').classList.toggle('fin',fx);$('juego').style.setProperty('--ca',`var(--${C[Math.min(f,11)]})`);
@@ -342,12 +348,12 @@ function pinta(){
  else{const w=S.sel,no=S.no[f+'-'+w]||[];
   rotulo(`${FA[f]} · palabra ${w}${vb&&VT.length>1?` · verbo ${VT.indexOf(w)+1} de ${VT.length}`:''}`,PREG[f](W[w]),f==7);$('ped').innerHTML+=(W[w].dud?'<br><b>Reparto por confirmar:</b> en esta forma no es seguro qué letras son de la raíz.':'');$('ops').style.setProperty('--c',`var(--${C[f]})`);
   $('ops').innerHTML=W[w].q[f].map((o,i)=>`<button data-o="${i}" class="${no.includes(i)?'no':''}">${f==4?`<span class="he">${o[0]}</span>`:o[0]}</button>`).join('')}
- $('msg').innerHTML=S.m;notas(fx);barra();hoja();
+ $('msg').innerHTML=S.m;$('resu').innerHTML=fx?marcador():'';$('pts').hidden=G.pun===false;$('pts').innerHTML=`${cuenta().tot} <span>puntos</span>`;$('b-son').setAttribute('aria-pressed',G.son!==false);$('b-son').title=G.son===false?'Activar los sonidos':'Silenciar';$('c-son').checked=G.son!==false;$('c-pun').checked=G.pun!==false;notas(fx);barra();hoja();
  for(const b of $('niv').children)b.setAttribute('aria-pressed',b.dataset.n==G.nv);
- $('a-ver').parentElement.hidden=!!P.auto;$('avi').hidden=$('auto').hidden=!P.auto;$('rei').disabled=!S.h.length;
+ $('avi').hidden=$('auto').hidden=!P.auto;$('rei').disabled=!S.h.length;
  $('avi').innerHTML=P.auto?'<b>Versión automática, sin revisar.</b> El texto y las respuestas vienen de las bases de datos. La glosa en español es la básica de cada palabra; si falta, verás la inglesa. Con explicaciones completas: '+Object.keys(PREP).map(k=>`<button data-p="${k}">${nombre(k)}</button>`).join(''):'';
  $('fke').hidden=!P.ket?.length&&!P.disc?.length;$('fke').innerHTML=(P.disc||[]).map(([w,y,z])=>`En la palabra ${w}, las bases no coinciden en la raíz: el juego usa <span class="he">${y}</span>; la otra opción es <span class="he">${z}</span>.<br>`).join('')+(P.ket||[]).map(([w,k])=>`En la palabra ${w}, el cuerpo del códice escribe <span class="he">${k}</span> (ketiv). El juego usa la lectura con vocales del margen (qere).`).join('<br>');
- $('a-esp').checked=!!G.a.esp;$('a-lec').checked=!!G.a.lec;$('a-ver').checked=!!G.a.ver||fx;$('a-ver').disabled=fx;
+ $('a-esp').checked=!!G.a.esp;$('a-lec').checked=!!G.a.lec;
  const mx=Math.max(0,...K.filter(w=>W[w].t=='v').map(alc)),op=(m,x)=>(x||'')+ET.map((n,i)=>`<option value="${i}"${i>m?' disabled':''}>${i?'fija en '+n:n}</option>`).join('')+'<option value="9">etapa actual</option>';
  $('g-v').innerHTML=op(mx);$('g-v').value=G.a.v;$('g-s').value=G.a.s?9:0;$('g-o').value=G.a.o?9:0;$('g-o').disabled=!K.some(w=>W[w].t=='o');$('g-i').value=G.a.i;
  const pw=K.includes(+$('g-p').value)?+$('g-p').value:1;$('g-p').innerHTML=K.map(w=>`<option value="${w}">Palabra ${w}</option>`).join('');$('g-p').value=pw;
@@ -363,15 +369,35 @@ function pinta(){
  if(S.h.length&&!fx){const e=innerWidth<1000&&G.hoja?document.querySelector('#hoja .act'):document.querySelector('#ora li.ya')||document.querySelector('.gl.sel')?.parentElement;if(e){const y=e.getBoundingClientRect(),z=innerHeight-$('juego').offsetHeight-10;if(y.top<8||y.bottom>z)scrollBy(0,y.height>z?y.top-8:y.top<8?y.top-60:y.bottom-z+20)}}
 }
 const glo=o=>(o[2]?`<b lang="es">«${o[2]}»</b> `:'')+`<em lang="en">${o[3]}</em>`;
-function acierta(f,w){S.h.push(f+'-'+w);nuevo=f+'-'+w;const ver=f<8&&W[w].t=='v';S.sel=ver&&pen(w)?w:0;
- if(f==11){const n=Math.floor(w/1000);S.sel=obj(11).find(k=>Math.floor(k/1000)==n&&!hay(11,k))||0;S.m=`<p><b>Sí.</b> ${ficha(n,w%1000)}</p>`;return pinta()}
+// ---- puntaje: S.q guarda los puntos de cada pregunta; G.M, el mejor resultado de cada versículo
+const claveMal=(f,w)=>f==8?'8':f==11?'11-'+Math.floor(w/1000):f+'-'+w,pl=(n,a)=>`${n} ${a}${n==1?'':'s'}`,claveP=()=>'~'+G.ini+'~'+G.fin;
+const anotaMal=(f,w)=>{(S.mal=S.mal||{})[claveMal(f,w)]=1};
+function puntua(f,w,vista){const k=claveMal(f,w),n=vista?PUNTOS.vista:S.mal?.[k]?PUNTOS.fallo:PUNTOS.bien,q=S.q=S.q||{},x=f+'-'+w;if(f==8||f==11)delete S.mal?.[k];return q[x]=Math.min(q[x]??9,n)}
+function cuentaVerso(id){const o={id,pre:0,pal:0,ver:0,n:0,b:0,acab:false,lleno:false,limpio:true};
+ con(id,()=>{let viejo=!S.h.length;const x=k=>S.q?.[k];
+  for(const k of S.h){const p=x(k);if(p==null){viejo=true;continue}o.pre+=p;o.n++;if(p>=2)o.b++;else o.limpio=false}
+  for(const w of K){const l=[1,2,3,4,5,6,7].filter(f=>W[w].q[f]);if(l.length&&l.every(f=>hay(f,w)&&x(f+'-'+w)>=2))o.pal+=PUNTOS.palabra}
+  o.acab=!!S.h.length&&fase()==12;o.lleno=o.acab&&!viejo;if(o.lleno)o.ver=PUNTOS.verso[+o.limpio]});return o}
+function cuenta(){const l=lista().map(cuentaVerso),su=k=>l.reduce((a,x)=>a+x[k],0),o={l,pre:su('pre'),pal:su('pal'),ver:su('ver'),n:su('n'),b:su('b'),pas:0,acab:l.every(x=>x.acab)};
+ if(G.fin&&l.every(x=>x.lleno))o.pas=PUNTOS.pasaje[+l.every(x=>x.limpio)];o.tot=o.pre+o.pal+o.ver+o.pas;return o}
+function mejora(o){const M=G.M=G.M||{};for(const x of o.l)if(x.lleno){const p=x.pre+x.pal+x.ver;if(p>(M[x.id]?.p??-1))M[x.id]={p,a:Math.round(x.b/x.n*100)}}if(o.pas>(M[claveP()]?.p??0))M[claveP()]={p:o.pas}}
+// suena una sola cosa: lo mayor que se haya completado. Al completar todo lo elegido, fanfarria y confeti
+function celebra(c0,g,vista,palabra){const c1=cuenta(),i=c1.l.findIndex(x=>x.id==G.p),va=c0.l[i],vb=c1.l[i],pas=c1.acab&&!c0.acab,ver=vb.acab&&!va.acab;mejora(c1);
+ if(G.son!==false){const q=pas?'pasaje':ver?'verso':vista||g==null?'':palabra?'palabra':'ok';if(q)suena(q)}if(pas)confeti();
+ const t=[g==null?'':`+${g}`,vb.pal>va.pal?`palabra sin fallos +${vb.pal-va.pal}`:'',vb.ver>va.ver?`versículo ${G.fin?parte(G.p)[2]+' ':''}completo +${vb.ver-va.ver}`:'',c1.pas>c0.pas?`pasaje completo +${c1.pas-c0.pas}`:''].filter(Boolean).join(' · ');
+ if(t&&G.pun!==false)S.m+=`<p class="gan">${t}</p>`}
+function marcador(){if(G.pun===false)return '';const o=cuenta(),v=o.l.find(x=>x.id==G.p),todo=o.acab,z=todo?o:v,tot=todo?o.tot:v.pre+v.pal+v.ver;if(!z.n)return '';
+ const M=G.M||{},ids=todo?o.l.map(x=>x.id):[G.p],mj=ids.every(x=>M[x])?ids.reduce((a,x)=>a+M[x].p,0)+(todo&&G.fin?M[claveP()]?.p||0:0):0,k=Object.keys(M),n=k.filter(x=>x[0]!='~').length;
+ return `<p class="mar"><b>${pl(tot,'punto')}</b> · ${Math.round(z.b/z.n*100)} % a la primera${mj>tot?` · tu mejor resultado aquí: ${mj}`:''}</p><p class="des">${G.fin?(todo?citaG():nombre(G.p))+'. ':''}Preguntas ${z.pre} · palabras sin fallos ${z.pal} · ${todo&&G.fin?'versículos':'versículo'} ${z.ver}${todo&&G.fin?` · pasaje ${o.pas}`:''}.</p>${n?`<p class="des">En total: ${k.reduce((a,x)=>a+M[x].p,0)} puntos en ${pl(n,'versículo')}, contando solo tu mejor resultado en cada uno.</p>`:''}`}
+function acierta(f,w,vista){const c0=cuenta(),g=puntua(f,w,vista),pal=f<8&&[1,2,3,4,5,6,7].every(x=>!W[w].q[x]||x==f||hay(x,w));coloca(f,w);celebra(c0,g,vista,pal);pinta()}
+function coloca(f,w){S.h.push(f+'-'+w);nuevo=f+'-'+w;const ver=f<8&&W[w].t=='v';S.sel=ver&&pen(w)?w:0;
+ if(f==11){const n=Math.floor(w/1000);S.sel=obj(11).find(k=>Math.floor(k/1000)==n&&!hay(11,k))||0;S.m=`<p><b>Sí.</b> ${ficha(n,w%1000)}</p>`;return}
  if(f==8)S.m=`<p><b>Sí: un maqqef une las palabras ${w} y ${w+1}.</b></p>`;
  else if(f>8){const x=(f==9?P.u:P.o)[w];S.m=`<p><b>Sí: ${x[1]}.</b> ${x[2]}</p>`}
  else{const q=W[w],o=q.q[f].find(x=>x[0]==q.ok[f]);S.m=`<p>${f>3?`<span class="f he">${o[1]}</span>`:''}<b>Sí: ${f==4?'esas son las vocales':o[0]}, palabra ${w}.</b> ${q.si[f]}</p>`}
  if(ver&&!pen(w)){const g=W[w].g.at(-1);S.m+=`<p><b>Verbo completo:</b> <span class="he" style="font-size:24px">${P.fu[w-1][0].replace(/[\u0591-\u05AF\u05BD]/g,'')}</span> ${glo([0,0,g[0],g[1]])}.${faltan().length?` Sigue la palabra ${actual()[1]}.`:''}</p>`}
  if(f<9&&fase()>8){nuevo='fin';if(!P.o.length&&!P.u.length)S.m='';const n=K.reduce((s,w)=>s+W[w].l.filter(x=>x[4]).length,0);
-  S.m=`<p><b>Texto completo, como en el Códice de Leningrado.</b> ${n?`Se ${n>1?'retiraron las '+n+' letras caídas':'retiró la letra caída'} y aparecieron`:'Aparecieron'} los acentos${P.paseq.length?' y el páseq, la raya que separa las palabras 2 y 3':''}. ${fase()<11?'Ahora toca ver cómo se unen las palabras.':''}</p>`}
- pinta()}
+  S.m=`<p><b>Texto completo, como en el Códice de Leningrado.</b> ${n?`Se ${n>1?'retiraron las '+n+' letras caídas':'retiró la letra caída'} y aparecieron`:'Aparecieron'} los acentos${P.paseq.length?' y el páseq, la raya que separa las palabras 2 y 3':''}. ${fase()<11?'Ahora toca ver cómo se unen las palabras.':''}</p>`}}
 // ---- marcas exegéticas: lista y orden de Barrick (Study Notes, 82-86); nombres y explicaciones en español, propuesta para revisar
 const BAR=[['Wayyiqtol y weqatal','v',0,'El wayyiqtol encadena acciones; el weqatal relaciona ideas entre sí.','¿Qué viene antes y qué después?'],
 ['Cláusula disyuntiva','d',1,'Empieza con <span class="he">ו</span> y una palabra que no es el verbo. Interrumpe la cadena.','¿Contrasta («pero») o da información de fondo?'],
@@ -394,7 +420,7 @@ function ficha(n,p){const b=BAR[n-1],d=P.mk.find(m=>m[0]==n&&m[1]==p)?.[2];
 function marca(p){const n=tipoM(),k=n*1000+p,o=P.mk.filter(m=>m[1]==p&&m[0]!=n);
  if(hay(11,k))S.m='<p>Esa ya la encontraste.</p>';
  else if(P.mk.some(m=>m[0]==n&&m[1]==p))return acierta(11,k);
- else S.m=`<p><b>Ahí no.</b> ${o.length?`${palM(p)} lleva otra marca: ${o.map(m=>BAR[m[0]-1][0].toLowerCase()).join(' y ')}.`:`${palM(p)} no lleva ninguna de las doce marcas.`}</p>`;
+ else anotaMal(11,k),S.m=`<p><b>Ahí no.</b> ${o.length?`${palM(p)} lleva otra marca: ${o.map(m=>BAR[m[0]-1][0].toLowerCase()).join(' y ')}.`:`${palM(p)} no lleva ninguna de las doce marcas.`}</p>`;
  pinta()}
 function notas(fx){const T=[...new Set(P.mk.map(m=>m[0]))],B=$('notas');B.hidden=!fx||!P.mk.length;if(B.hidden){B.innerHTML='';return}
  const l=T.map(t=>[t,P.mk.filter(m=>m[0]==t&&hay(11,t*1000+m[1]))]).filter(x=>x[1].length),falta=P.mk.length-l.reduce((a,x)=>a+x[1].length,0);
@@ -403,11 +429,11 @@ function notas(fx){const T=[...new Set(P.mk.map(m=>m[0]))],B=$('notas');B.hidden
  if($('masm'))$('masm').onclick=()=>{S.fm=0;S.m='';pinta();scrollTo({top:0})}}
 $('notas').oninput=e=>{const n=e.target.dataset.nt;if(!n)return;(S.nt=S.nt||{})[n]=e.target.value;try{localStorage.setItem('raiz-texto-3',JSON.stringify(G))}catch(e){}};
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.fm){S.fm=1;S.m='';return pinta()}
+ if(b.dataset.fm){const c0=cuenta();S.fm=1;S.m='';celebra(c0);return pinta()}
  if(b.dataset.mk){const n=+b.dataset.mk;S.sel=obj(11).find(k=>Math.floor(k/1000)==n&&!hay(11,k))||0;S.m='';return pinta()}const f=fase(),i=+b.dataset.o,w=f==8?i:S.sel;
- const k=f==8?'8':f+'-'+w,falla=()=>{(S.no[k]=S.no[k]||[]).includes(i)||S.no[k].push(i)};
+ const k=f==8?'8':f+'-'+w,falla=leve=>{(S.no[k]=S.no[k]||[]).includes(i)||S.no[k].push(i);if(!leve)anotaMal(f,w)};
  if(f==8){if(P.maq.includes(i))return acierta(8,i);falla();S.m=`<p>Entre la ${i} y la ${i+1} hay un espacio normal.</p>`}
- else if(f>8){const x=(f==9?P.u:P.o)[w],o=(f==9?FUN:REL)[i],nt=x.at(-1)[o[0]];if(o[0]==x[1])return acierta(f,w);falla();
+ else if(f>8){const x=(f==9?P.u:P.o)[w],o=(f==9?FUN:REL)[i],nt=x.at(-1)[o[0]];if(o[0]==x[1])return acierta(f,w);falla(nt?.startsWith('Buena'));
   S.m=`<p><b>${o[0][0].toUpperCase()+o[0].slice(1)}: ${nt?.startsWith('Buena')?'también se puede defender.':'no es la respuesta aquí.'}</b> ${nt||o[1]}${f==10&&!nt?`<br><span class="f he">${o[2]}</span>${glo([0,0,o[3],o[4]])}, ${o[5].replace('Gen.','Génesis ').replace('.',':')}`:''}</p>`}
  else{const q=W[w],o=q.q[f][i];if(o[0]==q.ok[f])return acierta(f,w);falla();
   S.m=!o[1]?`<p><b>No es esa.</b> ${o[4]||(f==5?'Este sustantivo no aparece en plural en la Biblia hebrea.':`La raíz <span class="he">${q.r}</span> no aparece en ${o[0]} en la Biblia hebrea.`)}</p>`
@@ -422,7 +448,10 @@ $('tab').onclick=e=>{const g=e.target.closest('[data-g]'),c=e.target.closest('[d
   if(ve(l[3],w)){const h=`<span class="he">${q.r}</span>`,t=l[4]&&hay(l[4]==1?2:l[4],w)?(P.auto?`es de la raíz ${h}, pero aquí cae: ${MOT[l[6]]}.`:'es la última letra de la raíz. Cayó por la forma breve del verbo.'):{0:`es parte de la raíz ${h}.`,1:'es señal del tronco: '+q.ok[1]+'.',2:P.auto?'es señal de la conjugación: '+q.ok[2]+'.':'es la marca del wayyiqtol.',3:P.auto?'marca la persona o el número: '+(q.ok[3]||q.ok[2])+'.':'es el prefijo de persona: «él».',4:'acompaña a una vocal; no es de la raíz.',5:`es parte del sustantivo ${h}.`,6:`es parte de ${h}: ${q.ok[6]}.`,7:P.auto?`va pegada: ${q.ok[7]}.`:'está pegada delante: '+({'ו':'«y».','ה':'es el artículo.','ל':'«a», con el artículo escondido en su vocal.'})[l[0]]}[l[3]];
    S.m=`<p><span class="f he">${l[0]}</span>En la palabra ${w}, ${t}</p>`}
   pinta()}};
-$('resp').onclick=()=>{const f=fase();acierta(f,f==8?P.maq.find(w=>!hay(8,w)):S.sel)};
+$('b-son').onclick=()=>{G.son=G.son===false;if(G.son)suena('ok');pinta()};$('c-son').onchange=e=>{G.son=e.target.checked;if(G.son)suena('ok');pinta()};$('c-pun').onchange=e=>{G.pun=e.target.checked;pinta()};
+$('oir').onclick=e=>{const k=e.target.dataset.s;if(k)suena(k);if(k=='pasaje')confeti()};
+{const m=matchMedia('(max-width:600px)'),va=()=>m.matches?$('capt').before($('pyt')):$('bar').append($('pyt'));m.addEventListener('change',va);va()}   // en el teléfono, junto a la pregunta
+$('resp').onclick=()=>{const f=fase();acierta(f,f==8?P.maq.find(w=>!hay(8,w)):S.sel,1)};
 $('des').onclick=()=>{const u=S.h.pop();if(u)S.sel=+u.split('-')[1];S.m='';pinta()};
 $('rei').onclick=()=>{const nt=S.nt;G.s[G.p]=vacio();S=G.s[G.p];if(nt)S.nt=nt;nuevo='ini';pinta()};
 /* ---------- elegir el texto ---------- */
@@ -567,7 +596,7 @@ function arma(bi,ws){
 const desc=cd=>cd.map(c=>c[0]=='V'?`verbo: ${TR[c[1]]||TX[c[1]]}, ${CJ[c[2]]}${c[3]?', '+(PE[c.slice(3)]||GN[c.slice(3,5)]||''):''}`:c=='Np'?'nombre propio':c[0]=='N'?`sustantivo: ${({s:'singular',p:'plural',d:'dual'})[c.at(-2)]}, ${c.at(-1)=='c'?'constructo':'absoluto'}`:c[0]=='S'?'pronombre o letra añadida'+(PE[c.slice(2)]?': '+PE[c.slice(2)]:''):c=='Rd'?'preposición con artículo':tipo(c)).join(' + ');
 
 $('niv').onclick=e=>{const n=e.target.dataset.n;if(!n)return;G.nv=n;G.a={...NIV[n],i:G.a.i};S.x={};pinta()};
-for(const [i,k] of [['a-esp','esp'],['a-lec','lec'],['a-ver','ver']])$(i).onchange=e=>{G.a[k]=+e.target.checked;G.nv='';pinta()};
+for(const [i,k] of [['a-esp','esp'],['a-lec','lec']])$(i).onchange=e=>{G.a[k]=+e.target.checked;G.nv='';pinta()};
 for(const t of ['v','s','o'])$('g-'+t).onchange=e=>{G.a[t]=+e.target.value;G.nv='';for(const w of K)if(W[w].t==t)delete S.x[w];pinta()};
 $('g-i').onchange=e=>{G.a.i=e.target.value;pinta()};
 $('g-p').onchange=pinta;
@@ -581,7 +610,10 @@ function empieza(d){let g=d&&(d.s||d.h)?d:N;const lee=k=>{try{return JSON.parse(
 window.claude?.hot?.snapshot?.(()=>G);
 window.claude?.hot?.ready?window.claude.hot.ready(empieza):empieza(window.claude?.hot?.data);
 }</script><style>
-#ref,#cie,#asa{display:none}
+#ref,#cie{display:none}
+#asa{display:grid;place-items:center;position:sticky;top:0;z-index:2;width:100%;min-height:26px;height:26px;padding:0;border:0;border-radius:0;background:var(--dock);touch-action:none;cursor:ns-resize}#asa::before{content:"";width:46px;height:5px;border-radius:3px;background:var(--soft);opacity:.55}
+#asa:hover::before{opacity:.95}#asa:focus-visible{outline-offset:-3px}body:is(.fin,.acabado) #asa{display:none}body:not(.fin) :is(#dock .w,#juego>.w){padding-block-start:0!important}
+body.bajada:not(.fin,.acabado) main{min-height:100vh}.desl.quieta{overflow:hidden!important}
 @media(max-width:600px){
 header:not(.abre) .w{flex-wrap:nowrap;gap:6px;padding-block:5px}
 header:not(.abre) h1{flex:none}header:not(.abre) h1 a{font-size:0;gap:0!important;min-width:40px;height:44px;justify-content:center}header:not(.abre) h1 svg{width:23px;height:23px}
@@ -593,7 +625,6 @@ header.abre #cie{display:block;order:9;flex:1 0 100%;background:var(--top,var(--
 #dock{max-height:56vh}#dock .w>div:first-child,#juego>.w>div:first-child{position:relative}
 #pis{position:absolute;right:0;top:-6px;min-height:32px!important;padding:0 10px!important;font-size:15px;background:var(--dock)}
 #pag.palabra .ora.on{--c0:calc((100cqw - 2px)/13)!important}
-#asa{display:grid;place-items:center;position:sticky;top:0;z-index:2;width:100%;min-height:26px;height:26px;padding:0;border:0;border-radius:0;background:var(--dock);touch-action:none}#asa::before{content:"";width:46px;height:5px;border-radius:3px;background:var(--soft);opacity:.55}
 body:not(.fin,.acabado) main{min-height:100vh}.desl.quieta{overflow:hidden!important}
 body:is(.fin,.acabado) #asa{display:none}#dock .w,#juego>.w{padding-block-start:0!important}#pis{top:-4px!important}
 .desl{user-select:none;-webkit-user-select:none}.desl.quieta{touch-action:none}.desl.quieta *{touch-action:none}
@@ -604,6 +635,7 @@ body.tira #col{display:block!important}body.tira #zoom{display:none}body.tira #b
 body.tira #pag{padding-block:2px 6px!important}body.tira :is(.ora:not(:has(.act)),.un:not(.act)){display:none!important}body.tira .ora{padding-inline-start:0;margin:0!important}body.tira .ora>small,body.tira .ora::before{display:none}body.tira .ora .li{justify-content:center;padding-block:0}
 body.tira #jue{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}body.tira #bar{flex:none;max-width:100%}body.tira #pasos{flex:1 1 150px;min-width:0;overflow-x:auto;margin-block:0}body.tira #cuerpo{flex:1 0 100%;max-width:100%}
 body.tira.pal-sel #tab{display:block!important;margin:0;padding-block:4px}body.tira #tab .pal:not(:has(.sel)){display:none}body.tira #tab .pal{margin-inline:auto}
+body.fin #zoom{display:none}
 #bar{margin-block:0!important;padding-block:4px!important}
 }
 </style>
@@ -627,17 +659,18 @@ const ve=()=>{pon();const bh=$('b-hoja');
 new MutationObserver(ve).observe(B,{childList:true,subtree:true});addEventListener('resize',()=>{ult='';ve()});
 // la pregunta se baja y se sube con el dedo; el borde de arriba también funciona al tocarlo
 {const d=$('dock')||$('juego'),asa=document.createElement('button');asa.id='asa';asa.setAttribute('aria-label','Bajar o subir la pregunta');d.prepend(asa);d.classList.add('desl');
-let lim=null,ref0='',p=null,anula=0;const libre=()=>!tel.matches||B.classList.contains('fin')||B.classList.contains('acabado');
-const tope=()=>Math.min(d.scrollHeight,innerHeight*.86),base=()=>Math.min(d.scrollHeight,innerHeight*(d.id=='dock'?.56:.62)),fondo=()=>{const r=$('tit').getBoundingClientRect();return Math.min(base(),Math.max(74,r.bottom-d.getBoundingClientRect().top+d.scrollTop+8))};
-const aplica=()=>{if(libre()){d.style.removeProperty('max-height');d.classList.remove('quieta');asa.setAttribute('aria-expanded','true');return}
+let lim=null,ref0='',p=null,anula=0;const libre=()=>B.classList.contains('fin')||B.classList.contains('acabado');
+const tope=()=>Math.min(d.scrollHeight,innerHeight*.86),base=()=>Math.min(d.scrollHeight,innerHeight*(d.id=='dock'&&tel.matches?.56:.62)),fondo=()=>{const r=$('tit').getBoundingClientRect();return Math.min(base(),Math.max(74,r.bottom-d.getBoundingClientRect().top+d.scrollTop+8))};
+const aplica=()=>{if(libre()){d.style.removeProperty('max-height');d.classList.remove('quieta');B.classList.remove('bajada');asa.setAttribute('aria-expanded','true');return}
  if(lim==null)d.style.removeProperty('max-height');else d.style.setProperty('max-height',lim+'px','important');
- d.classList.toggle('quieta',d.scrollHeight<=d.clientHeight+2||(lim!=null&&lim<base()-4));if(lim!=null&&lim<base()-4)d.scrollTop=0;asa.setAttribute('aria-expanded',lim==null||lim>fondo()+4)};
+ d.classList.toggle('quieta',d.scrollHeight<=d.clientHeight+2||(lim!=null&&lim<base()-4));if(lim!=null&&lim<base()-4)d.scrollTop=0;asa.setAttribute('aria-expanded',lim==null||lim>fondo()+4);asa.title=lim!=null&&lim<base()-4?'Subir la pregunta':'Bajar la pregunta';B.classList.toggle('bajada',lim!=null&&lim<base()-4);
+ const h=$('hoja');if(innerWidth>=1000&&!h.hidden)h.style.maxHeight=Math.max(260,innerHeight-d.offsetHeight-(h.parentNode.getBoundingClientRect().top+scrollY)-24)+'px'};
 const pon1=v=>{lim=v;if(lim!=null)d.scrollTop=0;aplica();ve()};
 asa.onclick=()=>{if(anula){anula=0;return}pon1(lim!=null&&lim<base()-4?null:fondo())};
-d.addEventListener('pointerdown',e=>{anula=0;if(libre()||!e.isPrimary)return;if(e.target.closest('#asa')||d.classList.contains('quieta'))p={y:e.clientY,h:d.offsetHeight,id:e.pointerId,m:0}});
-d.addEventListener('pointermove',e=>{if(!p||e.pointerId!=p.id)return;const dy=e.clientY-p.y;if(!p.m){if(Math.abs(dy)<8)return;p.m=1;try{d.setPointerCapture(p.id)}catch(x){}}pon1(Math.max(fondo(),Math.min(tope(),p.h-dy)))});
+d.addEventListener('pointerdown',e=>{anula=0;if(libre()||!e.isPrimary)return;if(e.target.closest('#asa')||e.pointerType!='mouse'&&d.classList.contains('quieta'))p={y:e.clientY,h:d.offsetHeight,id:e.pointerId,m:0}});
+addEventListener('pointermove',e=>{if(!p||e.pointerId!=p.id)return;const dy=e.clientY-p.y;if(!p.m){if(Math.abs(dy)<8)return;p.m=1;try{d.setPointerCapture(p.id)}catch(x){}}pon1(Math.max(fondo(),Math.min(tope(),p.h-dy)))});
 const fin=e=>{if(!p||e.pointerId!=p.id)return;if(p.m){anula=1;setTimeout(()=>anula=0,350);const f=fondo();if(lim<f+45)pon1(f);else if(lim>base()-30&&lim<=base()+12)pon1(null)}p=null};
-d.addEventListener('pointerup',fin);d.addEventListener('pointercancel',fin);
+addEventListener('pointerup',fin);addEventListener('pointercancel',fin);
 d.addEventListener('click',e=>{if(anula){anula=0;e.stopPropagation();e.preventDefault()}},true);
 new MutationObserver(()=>{const r=$('ref').textContent;if(r!=ref0){ref0=r;lim=null}aplica()}).observe(B,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});addEventListener('resize',()=>{lim=null;aplica()});aplica()}
 H.addEventListener('change',()=>setTimeout(pon,60));pon()})();

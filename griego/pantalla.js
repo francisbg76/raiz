@@ -30,7 +30,7 @@ async function carga(){
 // ---- estado
 const TODO={V:1,S:1,M:1,P:1,D:1,K:1,Z:0,x:1,t:1,v:1,m:1,p:1,c:1};
 const ENF={'Todo':TODO,'Solo verbos':{...TODO,S:0,M:0,P:0,D:0,K:0},'Solo preposiciones':{...TODO,V:0,S:0,M:0,D:0,K:0},'Solo estructura':{...TODO,V:0}};
-const nuevo=()=>({lib:'JHN',cap:3,ver:16,fin:null,modo:'q',on:{...TODO},S:{},foco:null,niv:null,glo:'dos',fun:true,esp:true,hoja:false,pis:false,R:{}});
+const nuevo=()=>({lib:'JHN',cap:3,ver:16,fin:null,modo:'q',on:{...TODO},S:{},foco:null,niv:null,glo:'dos',fun:true,esp:true,hoja:false,pis:false,R:{},P:{},M:{},son:true,pun:true});
 let E=nuevo(),his=[],espera=null,mal=new Set(),nu=null,reloj=0,previo=null;
 const est=t=>E.S[t.id]||{i:0,sk:{},f:0},sobre=(t,k)=>est(t).f||E.on[k];
 const eff=t=>{let i=est(t).i;while(i<t.pasos.length&&(t.pasos[i].auto||!sobre(t,t.pasos[i].k)))i++;return i};
@@ -38,7 +38,7 @@ const hecha=t=>eff(t)>=t.pasos.length,activa=t=>est(t).f||E.on[t.L],gris=(t,i)=>
 const actual=()=>{const f=T.find(t=>t.id==E.foco);if(f&&activa(f)&&!hecha(f))return f;return T.find(t=>activa(t)&&!hecha(t))};
 const enCurso=()=>espera?T.find(x=>x.id==espera.id):actual();
 const guardar=()=>{try{localStorage.setItem('raiz-griego-2',JSON.stringify(E))}catch{}};
-const foto=()=>{his.push(JSON.stringify(E));if(his.length>200)his.shift()};
+const foto=()=>{his.push(JSON.stringify({...E,M:undefined}));if(his.length>200)his.shift()};
 const nivel=()=>{const t=enCurso();if(!t)return 'pasaje';if(E.niv=='palabra'&&!t.vb)return 'oracion';return E.niv||(t.vb?'palabra':t.L=='Z'?'pasaje':'oracion')};
 
 // Letras vivas -> casillas finales. Las que luego caen o se funden (ἐσ- en ἦν) no tienen casilla propia: ocupan la libre más cercana o comparten.
@@ -176,7 +176,7 @@ function pregunta(){
  $('b-sal').disabled=$('res').disabled=fin||!!espera;$('s4').hidden=!varios()||!t||t.L=='Z';if(varios()&&t)$('s4').textContent=`Todo el versículo ${t.vs.split('.')[2]}`;$('des').disabled=!his.length;$('rei').disabled=!espera&&!T.some(t=>E.S[t.id]);$('sig').hidden=!espera&&!fin;$('ops').hidden=!!espera;$('msa').hidden=true;$('b-sal').setAttribute('aria-expanded','false');
  if(fin){$('dock').style.setProperty('--ca','var(--top)');
   const z=!E.on.Z&&SE.length;
-  $('resu').innerHTML=resumen();const rp=porRepasar().length;
+  $('resu').innerHTML=marcador()+resumen();const rp=porRepasar().length;
   $('capt').textContent=cita();$('tit').textContent='El texto está completo';$('ped').textContent='Toca cualquier palabra para volver a construirla.';
   $('ops').innerHTML=(rp?`<button data-f="rp">${rp==1?'Repetir esa palabra':`Repetir esas ${rp} palabras`}</button>`:'')+(z?'<button data-f="Z">Pensar el sentido</button>':'')+'<button data-f="re">Repetir con otro enfoque</button>';$('msg').innerHTML='';$('sig').textContent=varios()?'Pasaje siguiente':'Versículo siguiente';return;
  }
@@ -185,7 +185,7 @@ function pregunta(){
  $('capt').textContent=(varios()&&t.vs?t.vs.split('.').slice(1).join(':')+' · ':'')+(t.vb?`Paso ${t.pasos.slice(0,i+1).filter(p=>!p.auto).length} de ${t.pasos.filter(p=>!p.auto).length}`:nomPaso(t.L)+(p.k=='c'?': caso':''));
  $('tit').textContent=pon(E.modo=='q'?p.q:p.c,t);
  ponPista(t,i,p);
- if(espera){$('msg').innerHTML=`<p>${espera.salta?'<b>Respuesta:</b> ':''}${espera.n}</p>`;$('sig').textContent='Siguiente';return}
+ if(espera){$('msg').innerHTML=`<p>${espera.salta?'<b>Respuesta:</b> ':''}${espera.n}</p>${espera.gan&&E.pun?`<p class="gan">${espera.gan}</p>`:''}`;$('sig').textContent='Siguiente';return}
  const op=p.o.map((o,k)=>({...o,k})),l=p.mez?mezcla(op,t.id+i):op;
  $('ops').innerHTML=l.map(o=>`<button data-o="${o.k}"${mal.has(o.k)?' class="no"':''}><span${o.g?' class="gr" lang="grc"':''}>${o.t}</span>${o.s?`<small${o.gr?' lang="grc"':''}>${o.s}</small>`:''}</button>`).join('');
  $('msg').innerHTML='';
@@ -206,7 +206,8 @@ function pinta(anima){
  for(const b of $('zoom').children){b.setAttribute('aria-pressed',b.dataset.z==z);b.disabled=b.dataset.z=='palabra'&&!t?.vb||b.dataset.z=='oracion'&&(!t||t.L=='Z')}
  const l=T.filter(activa),tot=l.reduce((a,t)=>a+t.pasos.length,0),h=l.reduce((a,t)=>a+Math.min(eff(t),t.pasos.length),0),pc=tot?Math.round(h/tot*100):100;
  $('ava').style.width=pc+'%';$('ava').setAttribute('aria-valuenow',pc);
- $('glo').value=E.glo;$('fun').checked=E.fun;$('esp').checked=E.esp;$('c-pis').checked=E.pis;
+ $('glo').value=E.glo;$('fun').checked=E.fun;$('esp').checked=E.esp;$('c-pis').checked=E.pis;$('c-pun').checked=E.pun;$('c-son').checked=E.son;
+ $('pts').hidden=!E.pun;$('pts').textContent=pl(cuenta().tot,'punto');$('b-son').setAttribute('aria-pressed',!!E.son);$('b-son').title=E.son?'Silenciar':'Activar los sonidos';
  fuentes();
  guardar();
 }
@@ -222,6 +223,39 @@ const arriba=()=>scrollTo({top:0,behavior:quieto.matches?'auto':'smooth'});
 const PEOR='bvf';
 function anota(t,i,r){if(t.L=='Z')return;const x=E.R[t.id]={...E.R[t.id]};if(PEOR.indexOf(r)>PEOR.indexOf(x[i]||'-'))x[i]=r}
 const une=(a={},b={})=>{const o={...a};for(const id in b){o[id]={...o[id]};for(const i in b[id])if(PEOR.indexOf(b[id][i])>PEOR.indexOf(o[id][i]||'-'))o[id][i]=b[id][i]}return o};
+// ---- puntaje: E.P guarda los puntos de cada pregunta; E.M, el mejor resultado de cada versículo
+const conPista=new Set(),borra=t=>{delete E.R[t.id];delete E.P[t.id];for(const k of[...conPista])if(k.startsWith(t.id+':'))conPista.delete(k)};
+const menor=(a={},b={})=>{const o={...a};for(const id in b){o[id]={...o[id]};for(const i in b[id])o[id][i]=Math.min(o[id][i]??9,b[id][i])}return o};
+const pto=(t,i)=>E.P[t.id]?.[i]??({b:PUNTOS.bien,f:PUNTOS.fallo,v:PUNTOS.vista})[E.R[t.id]?.[i]];
+function puntua(t,i,salta){
+ if(t.L=='Z')return 0;const r=E.R[t.id]?.[i],n=salta||r=='v'?PUNTOS.vista:r=='f'?PUNTOS.fallo:conPista.has(t.id+':'+i)||t.vb&&E.pis&&!t.pasos[i].caso?PUNTOS.pista:PUNTOS.bien;
+ const x=E.P[t.id]={...E.P[t.id]};return x[i]=Math.min(x[i]??9,n);
+}
+function cuentaVerso(id){
+ const o={pre:0,pal:0,n:0,b:0,ver:0,acab:true,lleno:true,limpio:true};
+ for(const t of T){if(t.vs!=id||t.L=='Z'||!activa(t))continue;const s=est(t);let bien=true;
+  t.pasos.forEach((p,i)=>{if(p.auto||!sobre(t,p.k))return;
+   if(i>=s.i){o.acab=o.lleno=bien=false;return}
+   const x=s.sk[i]?null:pto(t,i);if(x==null){o.lleno=bien=false;return}
+   o.pre+=x;o.n++;if(x>=2)o.b++;else bien=o.limpio=false});
+  if(bien&&t.u.length&&hecha(t))o.pal+=PUNTOS.palabra}
+ if(!o.n)o.lleno=o.acab=false;if(o.lleno)o.ver=PUNTOS.verso[+o.limpio];return o;
+}
+function cuenta(){
+ const l=Vs.versos.map(v=>({id:v.id,nv:v.n,...cuentaVerso(v.id)})),su=k=>l.reduce((a,x)=>a+x[k],0),o={l,pre:su('pre'),pal:su('pal'),ver:su('ver'),n:su('n'),b:su('b'),pas:0};
+ o.lleno=l.every(x=>x.lleno);o.acab=l.every(x=>x.acab);if(varios()&&o.lleno)o.pas=PUNTOS.pasaje[+l.every(x=>x.limpio)];o.tot=o.pre+o.pal+o.ver+o.pas;return o;
+}
+const claveP=()=>'~'+[E.lib,E.cap,E.ver,...E.fin].join('.');
+function mejora(o){
+ for(const x of o.l)if(x.lleno){const p=x.pre+x.pal+x.ver;if(p>(E.M[x.id]?.p??-1))E.M[x.id]={p,a:Math.round(x.b/x.n*100)}}
+ if(o.pas&&o.pas>(E.M[claveP()]?.p??0))E.M[claveP()]={p:o.pas};
+}
+const pl=(n,a)=>`${n} ${a}${n==1?'':'s'}`;
+function marcador(){
+ if(!E.pun)return '';const o=cuenta();if(!o.n)return '';
+ const mj=o.l.every(x=>E.M[x.id])?o.l.reduce((a,x)=>a+E.M[x.id].p,0)+(varios()?E.M[claveP()]?.p||0:0):0,k=Object.keys(E.M),ve=k.filter(x=>x[0]!='~').length;
+ return `<p class="mar"><b>${pl(o.tot,'punto')}</b> · ${Math.round(o.b/o.n*100)} % a la primera${mj>o.tot?` · tu mejor resultado aquí: ${mj}`:''}</p><p class="des">Preguntas ${o.pre} · palabras sin fallos ${o.pal} · ${varios()?'versículos':'versículo'} ${o.ver}${varios()?` · pasaje ${o.pas}`:''}${o.lleno?'':'. Lo saltado no suma, ni cuenta como completo'}.</p>${ve?`<p class="des">En total: ${k.reduce((a,x)=>a+E.M[x].p,0)} puntos en ${pl(ve,'versículo')}, contando solo tu mejor resultado en cada uno.</p>`:''}`;
+}
 const GRUPOS=[['x','Prefijo'],['t','Tiempo'],['v','Voz'],['m','Modo'],['p','Persona'],['c','Caso'],['S','Sujeto y complemento'],['M','Modificadores'],['P','Preposiciones'],['D','Adjuntos, negación y partículas'],['K','Conjunciones']];
 const porRepasar=()=>T.filter(t=>t.L!='Z'&&Object.values(E.R[t.id]||{}).some(r=>r!='b'));
 function resumen(){
@@ -234,12 +268,20 @@ function resumen(){
 }
 function avanza(t,i,{sk=false,el=null,n=null,salta=false}={}){
  if(n)n=pon(n,t);
+ const puntos=!sk&&t.L!='Z',c0=puntos&&cuenta();
  foto();if(!sk)anota(t,i,salta?'v':'b');nu=todas();const s=est(t),x={i:i+1,sk:{...s.sk},f:s.f};
  for(let k=s.i;k<i;k++)x.sk[k]=1;if(sk)x.sk[i]=1;if(el!=null)x.el=el;
- E.S[t.id]=x;E.foco=t.id;mal.clear();espera=n?{id:t.id,i,n,salta}:null;if(!n&&hecha(t))E.niv=null;pinta(!!n);if(espera)$('sig').focus({preventScroll:true});
+ E.S[t.id]=x;E.foco=t.id;let gan='';
+ if(puntos){                                            // suena una sola cosa: lo mayor que se haya completado
+  const g=puntua(t,i,salta),c1=cuenta(),q=c1.l.findIndex(v=>v.id==t.vs),va=c0.l[q],vb=c1.l[q],pal=hecha(t)&&t.u.length,ver=vb.acab&&!va.acab,pas=c1.acab&&!c0.acab;mejora(c1);
+  if(E.son){const que=pas?'pasaje':ver?'verso':salta?'':pal?'palabra':'ok';if(que)suena(que)}
+  if(pas)confeti();
+  gan=[`+${g}`,vb.pal>va.pal?`palabra sin fallos +${vb.pal-va.pal}`:'',vb.ver>va.ver?`versículo ${varios()?vb.nv+' ':''}completo +${vb.ver-va.ver}`:'',c1.pas>c0.pas?`pasaje completo +${c1.pas-c0.pas}`:''].filter(Boolean).join(' · ');
+ }
+ mal.clear();espera=n?{id:t.id,i,n,salta,gan}:null;if(!n&&hecha(t))E.niv=null;pinta(!!n);if(espera)$('sig').focus({preventScroll:true});
 }
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.f){foto();if(b.dataset.f=='rp'){for(const t of porRepasar()){E.S[t.id]={i:0,sk:{},f:E.on[t.L]?0:1};delete E.R[t.id]}E.foco=E.niv=null;limpia();previo=null;pinta()}else if(b.dataset.f=='Z'){E.on.Z=1;E.niv=null;pinta()}else{for(const t of T){delete E.S[t.id];delete E.R[t.id]}E.foco=E.niv=null;pinta();$('dlg').showModal()}return}
+ if(b.dataset.f){foto();if(b.dataset.f=='rp'){for(const t of porRepasar()){E.S[t.id]={i:0,sk:{},f:E.on[t.L]?0:1};borra(t)}E.foco=E.niv=null;limpia();previo=null;pinta()}else if(b.dataset.f=='Z'){E.on.Z=1;E.niv=null;pinta()}else{for(const t of T){delete E.S[t.id];borra(t)}E.foco=E.niv=null;pinta();$('dlg').showModal()}return}
  const t=actual(),i=eff(t),p=t.pasos[i],k=+b.dataset.o,o=p.o[k];
  if(o.ok)avanza(t,i,{el:p.lib?k:null,n:p.n+grave(t,i)});else{mal.add(k);anota(t,i,'f');guardar();b.className='no';$('msg').innerHTML=`<p><b>Todavía no.</b> ${o.no}</p>`}};
 const siguiente=()=>{if(espera){const t=enCurso();limpia();if(hecha(t))E.niv=null;pinta()}else if(!actual()){mueveVerso(1)}};
@@ -252,12 +294,12 @@ $('s1').onclick=()=>{const t=actual();avanza(t,eff(t),{sk:true})};
 $('s2').onclick=()=>{const t=actual(),i=eff(t);foto();nu=todas();const s=est(t),sk={...s.sk};for(let k=i;k<t.pasos.length;k++)sk[k]=1;E.S[t.id]={...s,i:t.pasos.length,sk};E.foco=E.niv=null;mal.clear();pinta()};
 $('s4').onclick=()=>{const id=actual().vs;foto();nu=todas();for(const t of T)if(t.vs==id&&t.L!='Z'&&activa(t)&&!hecha(t)){const s=est(t),sk={...s.sk};for(let k=eff(t);k<t.pasos.length;k++)sk[k]=1;E.S[t.id]={...s,i:t.pasos.length,sk}}E.foco=E.niv=null;mal.clear();pinta()};
 $('s3').onclick=()=>{const t=actual();foto();E.on[t.L]=0;if(est(t).f)E.S[t.id]={...est(t),f:0};E.foco=E.niv=null;mal.clear();pinta();$('msg').innerHTML=`<p>Capa «${nomPaso(t.L)}» saltada: queda en gris. Puedes activarla otra vez en «Enfoque».</p>`};
-$('des').onclick=()=>{if(!his.length)return;const h=JSON.parse(his.pop());E={...h,hoja:E.hoja,pis:E.pis,R:une(h.R,E.R)};limpia();previo=null;pinta()};
-$('rei').onclick=()=>{foto();for(const t of T){delete E.S[t.id];delete E.R[t.id]}E.foco=E.niv=null;limpia();previo=null;mesa={};pinta();$('msg').textContent='De vuelta al punto de partida. «Deshacer» recupera lo que llevabas.'};
-$('ped').onclick=e=>{if(e.target.id!='pis')return;const t=enCurso(),i=eff(t),p=t.pasos[i];pista.n=Math.max(pista.n,E.pis?1:0)+1;ponPista(t,i,p);$('pis')?.focus()};
+$('des').onclick=()=>{if(!his.length)return;const h=JSON.parse(his.pop());E={...h,hoja:E.hoja,pis:E.pis,son:E.son,pun:E.pun,M:E.M,R:une(h.R,E.R),P:menor(h.P,E.P)};limpia();previo=null;pinta()};
+$('rei').onclick=()=>{foto();for(const t of T){delete E.S[t.id];borra(t)}E.foco=E.niv=null;limpia();previo=null;mesa={};pinta();$('msg').textContent='De vuelta al punto de partida. «Deshacer» recupera lo que llevabas.'};
+$('ped').onclick=e=>{if(e.target.id!='pis')return;const t=enCurso(),i=eff(t),p=t.pasos[i];pista.n=Math.max(pista.n,E.pis?1:0)+1;conPista.add(t.id+':'+i);ponPista(t,i,p);$('pis')?.focus()};
 $('b-hoja').onclick=()=>{E.hoja=!E.hoja;previo=null;mesa={};pinta()};
 $('pag').onclick=$('hoja').onclick=e=>{const b=e.target.closest('[data-u]'),en=e.currentTarget.id;if(!b)return;const [t]=Vs.de[b.dataset.u];foto();limpia();let av='';
- if(hecha(t)||!activa(t)){E.S[t.id]={i:0,sk:{},f:1};delete E.R[t.id];av='<p>Vuelves a construir esta palabra. «Deshacer» la deja como estaba.</p>'}
+ if(hecha(t)||!activa(t)){E.S[t.id]={i:0,sk:{},f:1};borra(t);av='<p>Vuelves a construir esta palabra. «Deshacer» la deja como estaba.</p>'}
  E.foco=t.id;E.niv=null;previo=null;pinta();$('msg').innerHTML=av;document.querySelector(`#${en} [data-u="${b.dataset.u}"]`)?.focus({preventScroll:true})};
 $('tin').onclick=e=>{if(e.target.id=='otra')mueve(enCurso(),espera.i+1)};
 $('his').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=enCurso(),k=+b.dataset.h;if(k==eff(t)&&!espera)return;foto();const s=est(t),sk={};for(const q in s.sk)if(+q<k)sk[q]=1;E.S[t.id]={i:k,sk,f:s.f};E.foco=t.id;limpia();pinta()};
@@ -300,6 +342,8 @@ $('has').onchange=e=>ve(E.lib,E.cap,E.ver,e.target.value?e.target.value.split(':
 $('ant').onclick=()=>mueveVerso(-1);$('post').onclick=()=>mueveVerso(1);
 const deHash=()=>{const [b,c,v,c2,v2]=location.hash.slice(1).split('-'),hay=(c,v)=>LN[b]&&IDX[b][c-1]&&versos(b,+c).includes(+v);return hay(c,v)?[b,+c,+v,hay(c2,v2)?[+c2,+v2]:null]:null};
 addEventListener('hashchange',()=>{const h=IDX&&deHash();if(h&&h.join()!=[E.lib,E.cap,E.ver,E.fin].join())ve(...h)});
+$('b-son').onclick=()=>{E.son=!E.son;if(E.son)suena('ok');pinta()};$('c-son').onchange=e=>{E.son=e.target.checked;if(E.son)suena('ok');pinta()};$('c-pun').onchange=e=>{E.pun=e.target.checked;pinta()};
+$('oir').onclick=e=>{const k=e.target.dataset.s;if(k)suena(k);if(k=='pasaje')confeti()};
 $('mo').onclick=e=>{const m=e.target.dataset.m;if(!m)return;E.modo=m;pinta()};
 $('glo').onchange=e=>{E.glo=e.target.value;pinta()};$('fun').onchange=e=>{E.fun=e.target.checked;pinta()};$('esp').onchange=e=>{E.esp=e.target.checked;pinta()};$('c-pis').onchange=e=>{E.pis=e.target.checked;pinta()};
 document.addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='Escape')$('msa').hidden=true;if(/^[1-9]$/.test(e.key)&&!$('ops').hidden)$('ops').children[e.key-1]?.click()});

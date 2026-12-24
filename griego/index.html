@@ -16,6 +16,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Gentium Book
 button,select{font:inherit;color:inherit;min-height:44px;cursor:pointer;background:none;border:1px solid var(--line);border-radius:4px;padding:4px 14px}
 :focus-visible{outline:3px solid var(--t);outline-offset:2px}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#barra{display:flex;flex-wrap:wrap;align-items:center;row-gap:4px;padding-top:12px}#barra #zoom{margin-block:0}#pyt{margin-inline-start:auto;display:flex;align-items:center;gap:6px}#pts{color:var(--top);font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}#b-son{min-width:44px;min-height:40px;padding:3px;display:grid;place-items:center;color:var(--top)}#b-son[aria-pressed=false]{color:var(--soft)}#b-son[aria-pressed=true] .no,#b-son[aria-pressed=false] .si{display:none}
+#msg .gan{color:var(--top);font-weight:700;font-size:16px;margin-top:4px}#resu .mar{font-size:21px}#resu .mar b{color:var(--top)}#resu .des{margin-top:2px;color:var(--soft)}
+#oir{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-inline-start:31px;color:var(--soft)}#oir button{min-height:40px;padding:3px 11px}
+@media(max-width:600px){#barra{padding-top:4px}#b-son{min-height:44px}}
 </style></head><body>
 <style>
 header{border-bottom:1px solid var(--line)}
@@ -75,7 +79,7 @@ main{flex:1;display:flex;flex-direction:column}
 </style>
 <p id="avi" class="w" role="status">Cargando el texto…</p>
 <main hidden>
-<div class="w"><div class="seg" id="zoom" role="group" aria-label="Acercar o alejar"><button data-z="pasaje">Pasaje</button><button data-z="oracion">Oración</button><button data-z="palabra">Palabra</button></div><button id="b-hoja" aria-pressed="false">Página</button><button id="rei" aria-label="Reiniciar este pasaje" title="Volver al punto de partida"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.5A7 7 0 1 1 3 10.5M4 2.5v4.2h4.2"/></svg><span>Reiniciar</span></button></div>
+<div class="w" id="barra"><div class="seg" id="zoom" role="group" aria-label="Acercar o alejar"><button data-z="pasaje">Pasaje</button><button data-z="oracion">Oración</button><button data-z="palabra">Palabra</button></div><button id="b-hoja" aria-pressed="false">Página</button><button id="rei" aria-label="Reiniciar este pasaje" title="Volver al punto de partida"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.5A7 7 0 1 1 3 10.5M4 2.5v4.2h4.2"/></svg><span>Reiniciar</span></button><span id="pyt"><b id="pts"></b><button id="b-son" aria-label="Sonidos"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h3l4 3.4V4.6L6 8z"/><path class="si" d="M13 7.4a3.7 3.7 0 0 1 0 5.2M15.3 5a7 7 0 0 1 0 10"/><path class="no" d="m13.2 8 4 4m0-4-4 4"/></svg></button></span></div>
 <div class="w" id="cuerpo"><section id="hoja" hidden aria-label="Página: el texto griego que llevas construido"></section><div id="col"><div class="caj"><div id="pag"></div></div>
 <style>
 #tal{padding-block:4px 18px;flex:1 0 auto}
@@ -125,16 +129,19 @@ dialog h2{margin-bottom:10px}#enf{display:flex;flex-wrap:wrap;gap:6px;margin-bot
 </style>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">¿En qué quieres enfocarte?</h2><div id="enf"></div><div id="lis"></div>
 <div class="fil"><label for="glo">Glosa</label><select id="glo"><option value="es">español</option><option value="en">inglés</option><option value="dos">las dos</option><option value="no">oculta</option></select></div>
-<label class="int"><input type="checkbox" id="fun">Mostrar la función de cada palabra</label><label class="int"><input type="checkbox" id="esp">Marcar los espacios</label><label class="int"><input type="checkbox" id="c-pis">Mostrar siempre la pista en español</label>
+<label class="int"><input type="checkbox" id="fun">Mostrar la función de cada palabra</label><label class="int"><input type="checkbox" id="esp">Marcar los espacios</label><label class="int"><input type="checkbox" id="c-pis">Mostrar siempre la pista en español</label><label class="int"><input type="checkbox" id="c-pun">Mostrar el puntaje</label><label class="int"><input type="checkbox" id="c-son">Sonidos</label><div id="oir" role="group" aria-label="Oír los sonidos"><span>Oír:</span><button data-s="ok">respuesta</button><button data-s="palabra">palabra</button><button data-s="verso">versículo</button><button data-s="pasaje">pasaje</button></div>
 <div class="pie2"><button id="cer">Listo</button></div></dialog>
 <footer id="fue"><div class="w"><details id="d-fu"><summary>De dónde sale cada dato</summary>
 <p><b>De las bases:</b> el texto (SBLGNT), el análisis de cada palabra (MACULA Greek) y las funciones y los niveles de oración (OpenText). <b>Glosas en español:</b> diccionario griego-español de las Sociedades Bíblicas Unidas, por sentido, con las palabras más frecuentes revisadas aparte. <b>Propuesta para revisar:</b> la división de los verbos en piezas, hecha con reglas y siempre terminada en la forma del SBLGNT; las glosas conjugadas, las explicaciones y las preguntas de sentido.</p>
 <p><b>Los acentos.</b> La raíz aparece sin acento, porque sola no es una palabra. Mientras el verbo está incompleto, el acento es provisional: se coloca como si la palabra terminara ahí. El del verbo completo es el del SBLGNT.</p>
 <table><thead><tr><th>Palabra</th><th>Código MACULA</th><th>Función en OpenText</th></tr></thead><tbody id="fut"></tbody></table></details>
 <p>Texto: SBL Greek New Testament, Society of Biblical Literature y Logos Bible Software, CC BY 4.0. Análisis: MACULA Greek, Clear Bible, CC BY 4.0. Funciones: OpenText.org, anotación v1.0, CC BY-SA 4.0, enlazadas por lema y orden. Glosas en español: UBS Dictionary of the Greek New Testament, © United Bible Societies, CC BY-SA 4.0, adaptadas. Traducción de apoyo: Reina-Valera 1909, dominio público.</p></div><div class="w"><p style="margin:10px 0">Idea y concepto: Jorge Blanco, 2026. Uso personal y educativo gratuito, citando al autor; no se permite venderla ni publicar versiones modificadas sin su permiso. Los textos y datos de terceros conservan sus licencias.</p></div></footer>
-<script src="verbos.js"></script><script src="preguntas.js"></script><script src="pantalla.js"></script>
+<script src="verbos.js"></script><script src="preguntas.js"></script><script src="puntaje.js"></script><script src="pantalla.js"></script>
 <style>
-#ref,#cie,#asa{display:none}
+#ref,#cie{display:none}
+#asa{display:grid;place-items:center;position:sticky;top:0;z-index:2;width:100%;min-height:26px;height:26px;padding:0;border:0;border-radius:0;background:var(--dock);touch-action:none;cursor:ns-resize}#asa::before{content:"";width:46px;height:5px;border-radius:3px;background:var(--soft);opacity:.55}
+#asa:hover::before{opacity:.95}#asa:focus-visible{outline-offset:-3px}body:is(.fin,.acabado) #asa{display:none}body:not(.fin) :is(#dock .w,#juego>.w){padding-block-start:0!important}
+body.bajada:not(.fin,.acabado) main{min-height:100vh}.desl.quieta{overflow:hidden!important}
 @media(max-width:600px){
 header:not(.abre) .w{flex-wrap:nowrap;gap:6px;padding-block:5px}
 header:not(.abre) h1{flex:none}header:not(.abre) h1 a{font-size:0;gap:0!important;min-width:40px;height:44px;justify-content:center}header:not(.abre) h1 svg{width:23px;height:23px}
@@ -146,7 +153,6 @@ header.abre #cie{display:block;order:9;flex:1 0 100%;background:var(--top,var(--
 #dock{max-height:56vh}#dock .w>div:first-child,#juego>.w>div:first-child{position:relative}
 #pis{position:absolute;right:0;top:-6px;min-height:32px!important;padding:0 10px!important;font-size:15px;background:var(--dock)}
 #pag.palabra .ora.on{--c0:calc((100cqw - 2px)/13)!important}
-#asa{display:grid;place-items:center;position:sticky;top:0;z-index:2;width:100%;min-height:26px;height:26px;padding:0;border:0;border-radius:0;background:var(--dock);touch-action:none}#asa::before{content:"";width:46px;height:5px;border-radius:3px;background:var(--soft);opacity:.55}
 body:not(.fin,.acabado) main{min-height:100vh}.desl.quieta{overflow:hidden!important}
 body:is(.fin,.acabado) #asa{display:none}#dock .w,#juego>.w{padding-block-start:0!important}#pis{top:-4px!important}
 .desl{user-select:none;-webkit-user-select:none}.desl.quieta{touch-action:none}.desl.quieta *{touch-action:none}
@@ -157,6 +163,7 @@ body.tira #col{display:block!important}body.tira #zoom{display:none}body.tira #b
 body.tira #pag{padding-block:2px 6px!important}body.tira :is(.ora:not(:has(.act)),.un:not(.act)){display:none!important}body.tira .ora{padding-inline-start:0;margin:0!important}body.tira .ora>small,body.tira .ora::before{display:none}body.tira .ora .li{justify-content:center;padding-block:0}
 body.tira #jue{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}body.tira #bar{flex:none;max-width:100%}body.tira #pasos{flex:1 1 150px;min-width:0;overflow-x:auto;margin-block:0}body.tira #cuerpo{flex:1 0 100%;max-width:100%}
 body.tira.pal-sel #tab{display:block!important;margin:0;padding-block:4px}body.tira #tab .pal:not(:has(.sel)){display:none}body.tira #tab .pal{margin-inline:auto}
+body.fin #zoom{display:none}
 #bar{margin-block:0!important;padding-block:4px!important}
 }
 </style>
@@ -180,17 +187,18 @@ const ve=()=>{pon();const bh=$('b-hoja');
 new MutationObserver(ve).observe(B,{childList:true,subtree:true});addEventListener('resize',()=>{ult='';ve()});
 // la pregunta se baja y se sube con el dedo; el borde de arriba también funciona al tocarlo
 {const d=$('dock')||$('juego'),asa=document.createElement('button');asa.id='asa';asa.setAttribute('aria-label','Bajar o subir la pregunta');d.prepend(asa);d.classList.add('desl');
-let lim=null,ref0='',p=null,anula=0;const libre=()=>!tel.matches||B.classList.contains('fin')||B.classList.contains('acabado');
-const tope=()=>Math.min(d.scrollHeight,innerHeight*.86),base=()=>Math.min(d.scrollHeight,innerHeight*(d.id=='dock'?.56:.62)),fondo=()=>{const r=$('tit').getBoundingClientRect();return Math.min(base(),Math.max(74,r.bottom-d.getBoundingClientRect().top+d.scrollTop+8))};
-const aplica=()=>{if(libre()){d.style.removeProperty('max-height');d.classList.remove('quieta');asa.setAttribute('aria-expanded','true');return}
+let lim=null,ref0='',p=null,anula=0;const libre=()=>B.classList.contains('fin')||B.classList.contains('acabado');
+const tope=()=>Math.min(d.scrollHeight,innerHeight*.86),base=()=>Math.min(d.scrollHeight,innerHeight*(d.id=='dock'&&tel.matches?.56:.62)),fondo=()=>{const r=$('tit').getBoundingClientRect();return Math.min(base(),Math.max(74,r.bottom-d.getBoundingClientRect().top+d.scrollTop+8))};
+const aplica=()=>{if(libre()){d.style.removeProperty('max-height');d.classList.remove('quieta');B.classList.remove('bajada');asa.setAttribute('aria-expanded','true');return}
  if(lim==null)d.style.removeProperty('max-height');else d.style.setProperty('max-height',lim+'px','important');
- d.classList.toggle('quieta',d.scrollHeight<=d.clientHeight+2||(lim!=null&&lim<base()-4));if(lim!=null&&lim<base()-4)d.scrollTop=0;asa.setAttribute('aria-expanded',lim==null||lim>fondo()+4)};
+ d.classList.toggle('quieta',d.scrollHeight<=d.clientHeight+2||(lim!=null&&lim<base()-4));if(lim!=null&&lim<base()-4)d.scrollTop=0;asa.setAttribute('aria-expanded',lim==null||lim>fondo()+4);asa.title=lim!=null&&lim<base()-4?'Subir la pregunta':'Bajar la pregunta';B.classList.toggle('bajada',lim!=null&&lim<base()-4);
+ const h=$('hoja');if(innerWidth>=1000&&!h.hidden)h.style.maxHeight=Math.max(260,innerHeight-d.offsetHeight-(h.parentNode.getBoundingClientRect().top+scrollY)-24)+'px'};
 const pon1=v=>{lim=v;if(lim!=null)d.scrollTop=0;aplica();ve()};
 asa.onclick=()=>{if(anula){anula=0;return}pon1(lim!=null&&lim<base()-4?null:fondo())};
-d.addEventListener('pointerdown',e=>{anula=0;if(libre()||!e.isPrimary)return;if(e.target.closest('#asa')||d.classList.contains('quieta'))p={y:e.clientY,h:d.offsetHeight,id:e.pointerId,m:0}});
-d.addEventListener('pointermove',e=>{if(!p||e.pointerId!=p.id)return;const dy=e.clientY-p.y;if(!p.m){if(Math.abs(dy)<8)return;p.m=1;try{d.setPointerCapture(p.id)}catch(x){}}pon1(Math.max(fondo(),Math.min(tope(),p.h-dy)))});
+d.addEventListener('pointerdown',e=>{anula=0;if(libre()||!e.isPrimary)return;if(e.target.closest('#asa')||e.pointerType!='mouse'&&d.classList.contains('quieta'))p={y:e.clientY,h:d.offsetHeight,id:e.pointerId,m:0}});
+addEventListener('pointermove',e=>{if(!p||e.pointerId!=p.id)return;const dy=e.clientY-p.y;if(!p.m){if(Math.abs(dy)<8)return;p.m=1;try{d.setPointerCapture(p.id)}catch(x){}}pon1(Math.max(fondo(),Math.min(tope(),p.h-dy)))});
 const fin=e=>{if(!p||e.pointerId!=p.id)return;if(p.m){anula=1;setTimeout(()=>anula=0,350);const f=fondo();if(lim<f+45)pon1(f);else if(lim>base()-30&&lim<=base()+12)pon1(null)}p=null};
-d.addEventListener('pointerup',fin);d.addEventListener('pointercancel',fin);
+addEventListener('pointerup',fin);addEventListener('pointercancel',fin);
 d.addEventListener('click',e=>{if(anula){anula=0;e.stopPropagation();e.preventDefault()}},true);
 new MutationObserver(()=>{const r=$('ref').textContent;if(r!=ref0){ref0=r;lim=null}aplica()}).observe(B,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});addEventListener('resize',()=>{lim=null;aplica()});aplica()}
 H.addEventListener('change',()=>setTimeout(pon,60));pon()})();
