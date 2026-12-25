@@ -30,7 +30,7 @@ async function carga(){
 // ---- estado
 const TODO={V:1,S:1,M:1,P:1,D:1,K:1,Z:0,x:1,t:1,v:1,m:1,p:1,c:1};
 const ENF={'Todo':TODO,'Solo verbos':{...TODO,S:0,M:0,P:0,D:0,K:0},'Solo preposiciones':{...TODO,V:0,S:0,M:0,D:0,K:0},'Solo estructura':{...TODO,V:0}};
-const nuevo=()=>({lib:'JHN',cap:3,ver:16,fin:null,modo:'q',on:{...TODO},S:{},foco:null,niv:null,glo:'dos',fun:true,esp:true,hoja:false,pis:false,R:{},P:{},M:{},son:true,pun:true});
+const nuevo=()=>({lib:'JHN',cap:3,ver:16,fin:null,modo:'q',on:{...TODO},S:{},foco:null,niv:null,glo:'dos',fun:true,esp:true,hoja:false,lec:false,vis:{},pis:false,R:{},P:{},M:{},son:true,pun:true});
 let E=nuevo(),his=[],espera=null,mal=new Set(),nu=null,reloj=0,previo=null;
 const est=t=>E.S[t.id]||{i:0,sk:{},f:0},sobre=(t,k)=>est(t).f||E.on[k];
 const eff=t=>{let i=est(t).i;while(i<t.pasos.length&&(t.pasos[i].auto||!sobre(t,t.pasos[i].k)))i++;return i};
@@ -38,6 +38,9 @@ const hecha=t=>eff(t)>=t.pasos.length,activa=t=>est(t).f||E.on[t.L],gris=(t,i)=>
 const actual=()=>{const f=T.find(t=>t.id==E.foco);if(f&&activa(f)&&!hecha(f))return f;return T.find(t=>activa(t)&&!hecha(t))};
 const enCurso=()=>espera?T.find(x=>x.id==espera.id):actual();
 const guardar=()=>{try{localStorage.setItem('raiz-griego-2',JSON.stringify(E))}catch{}};
+// ---- lectura: la traducción de cada palabra queda oculta y se abre o se cierra al tocarla
+const abierta=q=>!E.lec||!!E.vis[q],glosa=(t,q)=>{const u=Vs.U[q];return t.vb?(k=>[t.vb.g[k],t.vb.ge[k]])(activa(t)?eff(t):t.vb.g.length-1):u.g};
+const idioma=()=>E.lec&&E.glo=='no'?'dos':E.glo;
 const foto=()=>{his.push(JSON.stringify({...E,M:undefined}));if(his.length>200)his.shift()};
 const nivel=()=>{const t=enCurso();if(!t)return 'pasaje';if(E.niv=='palabra'&&!t.vb)return 'oracion';return E.niv||(t.vb?'palabra':t.L=='Z'?'pasaje':'oracion')};
 
@@ -75,10 +78,11 @@ const pon=(s,t)=>s.replace('{v}',t.v>=0?nombra(t.v):'esto').replace('{n}',t.nuc>
 const todas=()=>Vs.U.map((_,q)=>letras(q).map(x=>x?x.ch||'·':' '));
 
 // ---- página: las oraciones
+const gloHTML=g=>!g||idioma()=='no'?'':idioma()=='dos'?`<b>${g[0]}</b><em>${g[1]}</em>`:`<b>${g[idioma()=='es'?0:1]}</b>`;
 const filaDe=t=>t.L=='Z'?null:t.fila;
 function pagina(){
  const a=enCurso(),z=nivel(),oa=a?filaDe(a):null;
- const gl=g=>!g||E.glo=='no'?'':E.glo=='dos'?`<b>${g[0]}</b><em>${g[1]}</em>`:`<b>${g[E.glo=='es'?0:1]}</b>`;
+ const gl=g=>gloHTML(g);
  $('pag').className=z+(E.esp?'':' noesp');
  const va=a&&a.vs;
  $('pag').innerHTML=Vs.filas.map((o,c)=>{if(z!='pasaje'&&o.vs!=va)return '';const on=c===oa,det=z=='pasaje'||on&&z=='oracion',us=o.u;
@@ -90,15 +94,16 @@ function pagina(){
    const g=t.vb?(k=>[t.vb.g[k],t.vb.ge[k]])(activa(t)?n:t.vb.g.length-1):un.g,s=t.vb&&T.find(x=>x.x[0]=='0'&&x.v==q),el=s&&activa(s)&&hecha(s)?`<small class="tac">sujeto: ${s.sin}</small>`:'';
    const antes=nu&&[...nu[q]];
    const ch=ls.map((x,p)=>!x?'<span class="cel esp"><i></i></span>':`<span class="cel${x.ch?' v':''}${[...x.ch].length>1?' jun':''}${x.g?' gris':x.c2?' dos':''}${antes&&x.ch&&antes[p]!=x.ch?' nu':''}" style="--c:var(--${x.ch?x.c||un.f:'line'});--c2:var(--${x.c2||'line'})"><i>${x.ch}${un.p&&p==ls.length-1&&lleno?`<u>${un.p}</u>`:''}</i></span>`).join('')+(ult?'':'<span class="cel esp"><i></i></span>');
-   let fn='';if(E.fun&&det&&vista){const [x,y]=tramo(u),m=x+Math.floor((y-x)/2);fn=`<span class="co${u==x?' a':''}${u==y?' z':''}${u==m?'':' sin'}" style="--cf:var(--${un.f})"><span>${FUN[un.f]}</span></span>${el}`}
-   return `<button class="un${act?' act':''}" data-u="${q}" style="--ca:var(--${colT(t)})" aria-label="${lleno?un.w:'Palabra por construir'}${vista&&g?': '+g[0]:''}"><span class="fila">${ch}</span><span class="gl" style="margin-inline-end:${ult?0:'var(--c0)'}"${det||z=='palabra'?'':' hidden'}>${vista?gl(g)+fn:''}</span></button>`}).join('')+'</div></div>'}).join('')+(a?'':aparato());
+   let fn='';if(E.fun&&det&&vista&&abierta(q)){const [x,y]=E.lec?[u,u]:tramo(u),m=x+Math.floor((y-x)/2);fn=`<span class="co${u==x?' a':''}${u==y?' z':''}${u==m?'':' sin'}" style="--cf:var(--${un.f})"><span>${FUN[un.f]}</span></span>${el}`}
+   return `<button class="un${act?' act':''}" data-u="${q}" style="--ca:var(--${colT(t)})" aria-label="${lleno?un.w:'Palabra por construir'}${vista&&g?abierta(q)?': '+g[0]:': toca para ver la traducción':''}"><span class="fila">${ch}</span><span class="gl" style="margin-inline-end:${ult?0:'var(--c0)'}"${det||z=='palabra'?'':' hidden'}>${!vista?'':abierta(q)?gl(g)+fn:'<span class="pun">·&nbsp; ·&nbsp; ·</span>'}</span></button>`}).join('')+'</div></div>'}).join('')+(a?'':aparato());
 }
 // color de la tarea, como las etiquetas del PDF
 const colT=(t,i=eff(t))=>t.vb?(t.pasos[i]||t.pasos.at(-1)).k:t.u.length?({M:'com',P:'adj',D:'adj',K:'con'})[t.L]||Vs.U[t.u[0]].f:t.L=='Z'?'v':'suj';
 function aparato(){
  const l=SE.filter(x=>est(x).el!=null).map(x=>`<p>${x.pasos[0].q} <b>${x.pasos[0].o[est(x).el].t}</b></p>`).join('');
  const t=Vs.versos.filter(v=>v.trad),rv=t.some(v=>!v.propia),pr=t.some(v=>v.propia);
- return `<div id="apa">${t.map(v=>`<p><span class="num">${v.c}:${v.n}</span>${v.trad}</p>`).join('')}${rv?'<p class="nl">Reina-Valera 1909, como apoyo. Traduce otro texto griego: puede diferir del SBLGNT.</p>':''}${pr?`<p class="nl">${rv?'Juan 3:16-17: t':'T'}raducción de trabajo, para revisar.</p>`:''}${l?`<p><b>Tu lectura</b></p>${l}`:''}</div>`;
+ if(E.lec&&t.length&&!E.vis.tr)return `<div id="apa"><button data-tr="1" aria-expanded="false">Ver la traducción del ${t.length>1?'pasaje':'versículo'}</button>${l?`<p><b>Tu lectura</b></p>${l}`:''}</div>`;
+ return `<div id="apa">${E.lec&&t.length?'<button data-tr="1" aria-expanded="true">Ocultar la traducción</button>':''}${t.map(v=>`<p><span class="num">${v.c}:${v.n}</span>${v.trad}</p>`).join('')}${rv?'<p class="nl">Reina-Valera 1909, como apoyo. Traduce otro texto griego: puede diferir del SBLGNT.</p>':''}${pr?`<p class="nl">${rv?'Juan 3:16-17: t':'T'}raducción de trabajo, para revisar.</p>`:''}${l?`<p><b>Tu lectura</b></p>${l}`:''}</div>`;
 }
 
 // ---- página: solo el texto griego, que se llena palabra por palabra
@@ -110,7 +115,8 @@ function hoja(){
   const sal=lista&&ls.some(x=>x&&x.g),bien=lista&&!sal;   // lo saltado queda en blanco: solo se ve lo construido
   const nw=nu&&bien&&nu[q].join('')!=ls.map(x=>x?x.ch||'·':' ').join(''),cl=[bien?'':'fa',act?'act':'',sal?'g':'',nw?'nw':''].join(' ').trim();
   const tx=bien?un.w+un.p:[...un.w].map((ch,i)=>ls[i]?.ch&&!ls[i].g?`<i class="y">${ls[i].ch}</i>`:`<i>${ch}</i>`).join('')+`<i>${un.p}</i>`;
-  return `<button class="${cl}" data-u="${q}"${act?` style="--ca:var(--${colT(t)})"`:''} aria-label="${bien?un.w:sal?'Palabra saltada':'Palabra por construir'}">${tx}</button>`};
+  const ab=E.lec&&bien&&E.vis[q],un2=Vs.U[q];
+  return `<button class="${cl}${ab?' ab':''}" data-u="${q}"${E.lec&&bien?` aria-expanded="${!!ab}"`:''}${act?` style="--ca:var(--${colT(t)})"`:''} aria-label="${bien?un.w:sal?'Palabra saltada':'Palabra por construir'}">${ab?`<span>${tx}</span><span class="gv" lang="es">${gloHTML(glosa(t,q))}${E.fun?`<small style="color:var(--${un2.f})">${FUN[un2.f]}</small>`:''}</span>`:tx}</button>`};
  let ca=0;
  h.innerHTML=`<p class="ci">${cita()}</p><p class="tx" lang="grc">`+Vs.versos.map(v=>{const pri=v.c!=ca;ca=v.c;let o='<span class="jt">'+(pri?`<span class="cp">${v.c}</span>`:'');if(!pri||v.n!=1)o+=`<sup>${v.n}</sup>`;for(let q=v.u0;q<v.u1;q++)o+=(q>v.u0?' ':'')+pal(q)+(q==v.u0?'</span>':'');return o}).join(' ')+'</p>';
  const e=h.querySelector('.act'),dk=$('dock').offsetHeight,ancho=innerWidth>=1000;
@@ -147,7 +153,7 @@ function taller(anima){
  const t=enCurso(),ver=t&&t.vb&&nivel()=='palabra';$('tal').hidden=!ver;if(!ver){clearTimeout(reloj);previo=null;return}
  const b=t.vb,n=espera?espera.i+1:eff(t),i=espera?espera.i:n,clave=t.id+n+JSON.stringify(est(t).sk);
  $('pie').style.setProperty('--k',Math.max(5,...Object.keys(b.fr).map(x=>[...b.fr[x]].length)));
- $('tin').innerHTML=`<b lang="grc">${b.lem}</b><span>${E.glo=='en'?b.ge[n]:b.g[n]}</span>${espera&&cambia(b,n)?'<button id="otra">Ver el cambio otra vez</button>':''}`;
+ $('tin').innerHTML=`<b lang="grc">${b.lem}</b><span>${!abierta(t.u[0])?'·&nbsp; ·&nbsp; ·':E.glo=='en'?b.ge[n]:b.g[n]}</span>${espera&&cambia(b,n)?'<button id="otra">Ver el cambio otra vez</button>':''}`;
  if(anima&&cambia(b,n))mueve(t,n);else if(previo!=clave){clearTimeout(reloj);dibuja(t,2*n)}
  previo=clave;
  $('eq').innerHTML=(espera?(b.eq[n]?`<span lang="grc">${b.eq[n]}</span>`:pelar(b.fr[2*n])!=pelar(b.fr[2*n-2])?'':'<span class="nl">Este paso no añade letras.</span>')+(b.ac[n]?`<span class="nl">${b.ac[n]}</span>`:''):'')+(b.duda?'<span class="nl">Forma dudosa: las reglas no la dividen con seguridad.</span>':'');
@@ -178,7 +184,7 @@ function pregunta(){
  if(fin){$('dock').style.setProperty('--ca','var(--top)');
   const z=!E.on.Z&&SE.length;
   $('resu').innerHTML=marcador()+resumen();const rp=porRepasar().length;
-  $('capt').textContent=cita();$('tit').textContent='El texto está completo';$('ped').textContent='Toca cualquier palabra para volver a construirla.';
+  $('capt').textContent=cita();$('tit').textContent='El texto está completo';$('ped').textContent=E.lec?'Toca una palabra para ver u ocultar su traducción.':'Toca cualquier palabra para volver a construirla.';
   $('ops').innerHTML=(rp?`<button data-f="rp">${rp==1?'Repetir esa palabra':`Repetir esas ${rp} palabras`}</button>`:'')+(z?'<button data-f="Z">Pensar el sentido</button>':'')+'<button data-f="re">Repetir con otro enfoque</button>';$('msg').innerHTML='';$('sig').textContent=varios()?'Pasaje siguiente':'Versículo siguiente';return;
  }
  $('resu').innerHTML='';
@@ -202,7 +208,7 @@ function enfoque(){
 }
 function pinta(anima){
  const f=document.activeElement?.id;
- for(const q of['lib','cap','vrs','has'])$(q).disabled=false;document.body.classList.toggle('fin',!enCurso());document.body.classList.toggle('con-hoja',!!E.hoja);pagina();taller(anima);pregunta();enfoque();hoja();nu=null;if(f?.startsWith('k-'))$(f)?.focus();
+ for(const q of['lib','cap','vrs','has'])$(q).disabled=false;document.body.classList.toggle('fin',!enCurso());document.body.classList.toggle('con-hoja',!!E.hoja);$('b-lec').setAttribute('aria-pressed',!!E.lec);$('b-lec').title=E.lec?'Mostrar todas las traducciones':'Ocultar las traducciones; se abren al tocar cada palabra';pagina();taller(anima);pregunta();enfoque();hoja();nu=null;if(f?.startsWith('k-'))$(f)?.focus();
  const z=nivel(),t=enCurso();
  for(const b of $('mo').children)b.setAttribute('aria-pressed',b.dataset.m==E.modo);
  for(const b of $('zoom').children){b.setAttribute('aria-pressed',b.dataset.z==z);b.disabled=b.dataset.z=='palabra'&&!t?.vb||b.dataset.z=='oracion'&&(!t||t.L=='Z')}
@@ -296,11 +302,15 @@ $('s1').onclick=()=>{const t=actual();avanza(t,eff(t),{sk:true})};
 $('s2').onclick=()=>{const t=actual(),i=eff(t);foto();nu=todas();const s=est(t),sk={...s.sk};for(let k=i;k<t.pasos.length;k++)sk[k]=1;E.S[t.id]={...s,i:t.pasos.length,sk};E.foco=E.niv=null;mal.clear();pinta()};
 $('s4').onclick=()=>{const id=actual().vs;foto();nu=todas();for(const t of T)if(t.vs==id&&t.L!='Z'&&activa(t)&&!hecha(t)){const s=est(t),sk={...s.sk};for(let k=eff(t);k<t.pasos.length;k++)sk[k]=1;E.S[t.id]={...s,i:t.pasos.length,sk}}E.foco=E.niv=null;mal.clear();pinta()};
 $('s3').onclick=()=>{const t=actual();foto();E.on[t.L]=0;if(est(t).f)E.S[t.id]={...est(t),f:0};E.foco=E.niv=null;mal.clear();pinta();$('msg').innerHTML=`<p>Capa «${nomPaso(t.L)}» saltada: queda en gris. Puedes activarla otra vez en «Enfoque».</p>`};
-$('des').onclick=()=>{if(!his.length)return;const h=JSON.parse(his.pop());E={...h,hoja:E.hoja,pis:E.pis,son:E.son,pun:E.pun,M:E.M,R:une(h.R,E.R),P:menor(h.P,E.P)};limpia();previo=null;pinta()};
-$('rei').onclick=()=>{foto();for(const t of T){delete E.S[t.id];borra(t)}E.foco=E.niv=null;limpia();previo=null;mesa={};pinta();$('msg').textContent='De vuelta al punto de partida. «Deshacer» recupera lo que llevabas.'};
+$('des').onclick=()=>{if(!his.length)return;const h=JSON.parse(his.pop());E={...h,hoja:E.hoja,lec:E.lec,vis:E.vis,pis:E.pis,son:E.son,pun:E.pun,M:E.M,R:une(h.R,E.R),P:menor(h.P,E.P)};limpia();previo=null;pinta()};
+$('rei').onclick=()=>{foto();for(const t of T){delete E.S[t.id];borra(t)}E.foco=E.niv=null;E.vis={};limpia();previo=null;mesa={};pinta();$('msg').textContent='De vuelta al punto de partida. «Deshacer» recupera lo que llevabas.'};
 $('ped').onclick=e=>{if(e.target.id!='pis')return;const t=enCurso(),i=eff(t),p=t.pasos[i];pista.n=Math.max(pista.n,E.pis?1:0)+1;conPista.add(t.id+':'+i);ponPista(t,i,p);$('pis')?.focus()};
+$('b-lec').onclick=()=>{E.lec=!E.lec;E.vis={};pinta()};
 $('b-hoja').onclick=()=>{E.hoja=!E.hoja;previo=null;mesa={};pinta()};
-$('pag').onclick=$('hoja').onclick=e=>{const b=e.target.closest('[data-u]'),en=e.currentTarget.id;if(!b)return;const [t]=Vs.de[b.dataset.u];foto();limpia();let av='';
+$('pag').onclick=$('hoja').onclick=e=>{if(e.target.closest('[data-tr]')){E.vis={...E.vis,tr:!E.vis.tr};pinta();document.querySelector('[data-tr]')?.focus({preventScroll:true});return}const b=e.target.closest('[data-u]'),en=e.currentTarget.id;if(!b)return;const [t,j]=Vs.de[b.dataset.u];
+ if(E.lec){const q=+b.dataset.u,ls=letras(q),lista=ls.every(x=>!x||x.ch)&&(hecha(t)||!activa(t)||t.x[0]=='P'&&j==0&&eff(t)>0),sal=ls.some(x=>x&&x.g);
+  if(en=='hoja'?lista&&!sal:lista||t===enCurso()&&b.querySelector('.pun,.gl b')){E.vis={...E.vis,[q]:!E.vis[q]};pinta();document.querySelector(`#${en} [data-u="${q}"]`)?.focus({preventScroll:true});return}}
+ foto();limpia();let av='';
  if(hecha(t)||!activa(t)){E.S[t.id]={i:0,sk:{},f:1};borra(t);av='<p>Vuelves a construir esta palabra. «Deshacer» la deja como estaba.</p>'}
  E.foco=t.id;E.niv=null;previo=null;pinta();$('msg').innerHTML=av;document.querySelector(`#${en} [data-u="${b.dataset.u}"]`)?.focus({preventScroll:true})};
 $('tin').onclick=e=>{if(e.target.id=='otra')mueve(enCurso(),espera.i+1)};
@@ -321,7 +331,7 @@ function selectores(){
 let turno=0;
 async function ve(lib,cap,ver,fin=null){
  if(fin&&orden(...fin)<=orden(cap,ver))fin=null;
- const yo=++turno;E.lib=lib;E.cap=cap;E.ver=ver;E.fin=fin;E.foco=E.niv=null;limpia();his=[];previo=null;mesa={};selectores();
+ const yo=++turno;E.lib=lib;E.cap=cap;E.ver=ver;E.fin=fin;E.foco=E.niv=null;E.vis={};limpia();his=[];previo=null;mesa={};selectores();
  document.body.classList.add('esp-carga');$('avi').hidden=!!LIBROS[lib]&&!!Vs;$('avi').textContent=`Cargando ${LN[lib]}…`;
  try{await carga();if(yo!=turno)return;$('avi').hidden=true;document.querySelector('main').hidden=$('dock').hidden=false;pinta();arriba();const h='#'+[lib,cap,ver,...(fin||[])].join('-');if(location.hash!=h)try{history.replaceState(null,'',h)}catch{}}
  catch(e){console.error(e);if(yo!=turno)return;$('avi').hidden=false;$('avi').innerHTML='No se pudo cargar este libro. <button id="rein">Intentar otra vez</button>';$('rein').onclick=()=>ve(lib,cap,ver,fin)}
