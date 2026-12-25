@@ -73,7 +73,7 @@ function letras(q){
  const voc=[...t.pasos[ini].o.find(o=>o.ok).t],lem=voc.map(pelar),d=pl.indexOf(' ')+1;
  return pl.map((ch,i)=>ch==' '?null:{ch:i>=d&&lem.slice(0,i-d+1).join('')==pl.slice(d,i+1).join('')?(i==d&&fin[i]!=fin[i].toLowerCase()?voc[0].toUpperCase():voc[i-d]):'',c:k0,g:gris(t,ini)});
 }
-const nombra=q=>{const u=Vs.U[q],[t]=Vs.de[q];return hecha(t)||!activa(t)?u.w:`«${(u.vb?u.vb.g.at(-1):u.g[0]).split(', ')[0]}»`};
+const nombra=q=>{const u=Vs.U[q],[t]=Vs.de[q];return hecha(t)||!activa(t)?u.w:E.lec&&u.vb?u.vb.lem:`«${(u.vb?u.vb.g.at(-1):u.g[0]).split(', ')[0]}»`};
 const pon=(s,t)=>s.replace('{v}',t.v>=0?nombra(t.v):'esto').replace('{n}',t.nuc>=0?nombra(t.nuc):'esto');
 const todas=()=>Vs.U.map((_,q)=>letras(q).map(x=>x?x.ch||'·':' '));
 
@@ -163,6 +163,15 @@ function taller(anima){
 }
 
 // ---- pregunta
+// lectura en la tarjeta: la traducción de las opciones y de los mensajes queda tapada; se ve al tocar los puntos
+const PUN='·&nbsp; ·&nbsp; ·',vistas=new Set(),tapado=g=>`<button class="tap" data-tap="${g}" aria-label="Ver la traducción">«${PUN}»</button>`;
+const tapa=(s,todo)=>!E.lec?s:s.replace(todo?/()«([^»]+)»/g:/(, |En el texto: |con |: (?=«¡))«([^»]+)»/g,(_,a,g)=>a+tapado(g));
+const conPis=()=>E.pis&&!E.lec;
+const opcion=(o,cl)=>{const k=o.k,b=`<button data-o="${k}"${cl}><span${o.g?' class="gr" lang="grc"':''}>${o.t}</span>`;if(!E.lec||!o.g||!o.s||o.gr)return b+(o.s?`<small${o.gr?' lang="grc"':''}>${o.s}</small>`:'')+'</button>';
+ const c=enCurso().id+':'+eff(enCurso())+':'+k,v=vistas.has(c);return `<span class="opl">${b}</button><button class="tap" data-ver="${c}" data-s="${o.s}" aria-expanded="${v}" aria-label="Traducción de ${o.t}">${v?o.s:PUN}</button></span>`};
+$('dock').addEventListener('click',e=>{const b=e.target.closest('.tap');if(!b)return;e.stopPropagation();
+ if(b.dataset.ver){const c=b.dataset.ver,v=!vistas.has(c);v?vistas.add(c):vistas.delete(c);b.innerHTML=v?b.dataset.s:PUN;b.setAttribute('aria-expanded',v)}
+ else{const v=b.classList.toggle('ab');b.innerHTML=v?`«${b.dataset.tap}»`:`«${PUN}»`}},true);
 const nomPaso=k=>(SUB.find(s=>s[0]==k)||CAPAS.find(s=>s[0]==k))[1];
 const mezcla=(o,id)=>{const h=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);return o.map((x,i)=>[x,Math.sin(h+i*97)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])};
 // pistas del verbo: solo si se piden; primero el sentido en español y después la forma griega
@@ -170,9 +179,9 @@ let pista={k:'',n:0};
 function ponPista(t,i,p){
  const k=t.id+':'+i,e=$('ped');if(pista.k!=k)pista={k,n:0};
  if(espera){e.textContent='';return}
- if(!t.vb||p.caso){e.textContent=pon(p.h||'',t);if(!t.vb)return}
+ if(!t.vb||p.caso){e.innerHTML=tapa(pon(p.h||'',t),1);if(!t.vb)return}
  else e.textContent='';
- const n=p.caso?pista.n&&2:Math.max(pista.n,E.pis?1:0);
+ const n=p.caso?pista.n&&2:Math.max(pista.n,conPis()?1:0);
  if(n&&!p.caso)e.append(p.h+' ');
  if(n>1){const b=document.createElement('b');b.lang='grc';b.textContent=Vs.U[t.u[0]].w;e.append(p.caso?' En griego: ':'En griego: ',b);return}
  const b=document.createElement('button');b.id='pis';b.textContent=n||p.caso?'Ver la forma griega':'Pista';if(p.caso)e.append(' ');e.append(b);
@@ -190,12 +199,12 @@ function pregunta(){
  $('resu').innerHTML='';
  const i=espera?espera.i:eff(t),p=t.pasos[i];$('dock').style.setProperty('--ca',`var(--${colT(t,i)})`);
  $('capt').textContent=(varios()&&t.vs?t.vs.split('.').slice(1).join(':')+' · ':'')+(t.vb?`Paso ${t.pasos.slice(0,i+1).filter(p=>!p.auto).length} de ${t.pasos.filter(p=>!p.auto).length}`:(p.k=='c'?nomPaso(t.L).split(':')[0]+': '+p.que:nomPaso(t.L)));
- $('tit').textContent=pon(E.modo=='q'?p.q:p.c,t);
+ $('tit').innerHTML=tapa(pon(E.modo=='q'?p.q:p.c,t),1);
  ponPista(t,i,p);
- if(espera){$('msg').innerHTML=`<p>${espera.salta?'<b>Respuesta:</b> ':''}${espera.n}</p>${espera.gan&&E.pun?`<p class="gan">${espera.gan}</p>`:''}`;$('sig').textContent='Siguiente';return}
+ if(espera){$('msg').innerHTML=`<p>${espera.salta?'<b>Respuesta:</b> ':''}${tapa(espera.n)}</p>${espera.gan&&E.pun?`<p class="gan">${espera.gan}</p>`:''}`;$('sig').textContent='Siguiente';return}
  $('ops').classList.toggle('forma',p.k=='c'||!!p.caso);
  const op=p.o.map((o,k)=>({...o,k})),l=p.mez?mezcla(op,t.id+i):op;
- $('ops').innerHTML=l.map(o=>`<button data-o="${o.k}"${mal.has(o.k)?' class="no"':''}><span${o.g?' class="gr" lang="grc"':''}>${o.t}</span>${o.s?`<small${o.gr?' lang="grc"':''}>${o.s}</small>`:''}</button>`).join('');
+ $('ops').innerHTML=l.map(o=>opcion(o,mal.has(o.k)?' class="no"':'')).join('');
  $('msg').innerHTML='';
 }
 const nomEnf=()=>Object.keys(ENF).find(n=>Object.keys(TODO).every(k=>k=='Z'||!!ENF[n][k]==!!E.on[k]));
@@ -236,7 +245,7 @@ const conPista=new Set(),borra=t=>{delete E.R[t.id];delete E.P[t.id];for(const k
 const menor=(a={},b={})=>{const o={...a};for(const id in b){o[id]={...o[id]};for(const i in b[id])o[id][i]=Math.min(o[id][i]??9,b[id][i])}return o};
 const pto=(t,i)=>E.P[t.id]?.[i]??({b:PUNTOS.bien,f:PUNTOS.fallo,v:PUNTOS.vista})[E.R[t.id]?.[i]];
 function puntua(t,i,salta){
- if(t.L=='Z')return 0;const r=E.R[t.id]?.[i],n=salta||r=='v'?PUNTOS.vista:r=='f'?PUNTOS.fallo:conPista.has(t.id+':'+i)||t.vb&&E.pis&&!t.pasos[i].caso?PUNTOS.pista:PUNTOS.bien;
+ if(t.L=='Z')return 0;const r=E.R[t.id]?.[i],n=salta||r=='v'?PUNTOS.vista:r=='f'?PUNTOS.fallo:conPista.has(t.id+':'+i)||t.vb&&conPis()&&!t.pasos[i].caso?PUNTOS.pista:PUNTOS.bien;
  const x=E.P[t.id]={...E.P[t.id]};return x[i]=Math.min(x[i]??9,n);
 }
 function cuentaVerso(id){
@@ -291,7 +300,7 @@ function avanza(t,i,{sk=false,el=null,n=null,salta=false}={}){
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.f){foto();if(b.dataset.f=='rp'){for(const t of porRepasar()){E.S[t.id]={i:0,sk:{},f:E.on[t.L]?0:1};borra(t)}E.foco=E.niv=null;limpia();previo=null;pinta()}else if(b.dataset.f=='Z'){E.on.Z=1;E.niv=null;pinta()}else{for(const t of T){delete E.S[t.id];borra(t)}E.foco=E.niv=null;pinta();$('dlg').showModal()}return}
  const t=actual(),i=eff(t),p=t.pasos[i],k=+b.dataset.o,o=p.o[k];
- if(o.ok)avanza(t,i,{el:p.lib?k:null,n:p.n+grave(t,i)});else{mal.add(k);anota(t,i,'f');guardar();b.className='no';$('msg').innerHTML=`<p><b>Todavía no.</b> ${pon(o.no||'',t)}</p>`}};
+ if(o.ok)avanza(t,i,{el:p.lib?k:null,n:p.n+grave(t,i)});else{mal.add(k);anota(t,i,'f');guardar();b.className='no';$('msg').innerHTML=`<p><b>Todavía no.</b> ${tapa(pon(o.no||'',t))}</p>`}};
 const siguiente=()=>{if(espera){const t=enCurso();limpia();if(hecha(t))E.niv=null;pinta()}else if(!actual()){mueveVerso(1)}};
 $('sig').onclick=siguiente;
 $('res').onclick=()=>{const t=actual(),i=eff(t),p=t.pasos[i];if(p.lib){$('msg').innerHTML='<p>Esta pregunta no tiene una respuesta correcta. Puedes saltarla.</p>';return}
@@ -304,7 +313,7 @@ $('s4').onclick=()=>{const id=actual().vs;foto();nu=todas();for(const t of T)if(
 $('s3').onclick=()=>{const t=actual();foto();E.on[t.L]=0;if(est(t).f)E.S[t.id]={...est(t),f:0};E.foco=E.niv=null;mal.clear();pinta();$('msg').innerHTML=`<p>Capa «${nomPaso(t.L)}» saltada: queda en gris. Puedes activarla otra vez en «Enfoque».</p>`};
 $('des').onclick=()=>{if(!his.length)return;const h=JSON.parse(his.pop());E={...h,hoja:E.hoja,lec:E.lec,vis:E.vis,pis:E.pis,son:E.son,pun:E.pun,M:E.M,R:une(h.R,E.R),P:menor(h.P,E.P)};limpia();previo=null;pinta()};
 $('rei').onclick=()=>{foto();for(const t of T){delete E.S[t.id];borra(t)}E.foco=E.niv=null;E.vis={};limpia();previo=null;mesa={};pinta();$('msg').textContent='De vuelta al punto de partida. «Deshacer» recupera lo que llevabas.'};
-$('ped').onclick=e=>{if(e.target.id!='pis')return;const t=enCurso(),i=eff(t),p=t.pasos[i];pista.n=Math.max(pista.n,E.pis?1:0)+1;conPista.add(t.id+':'+i);ponPista(t,i,p);$('pis')?.focus()};
+$('ped').onclick=e=>{if(e.target.id!='pis')return;const t=enCurso(),i=eff(t),p=t.pasos[i];pista.n=Math.max(pista.n,conPis()?1:0)+1;conPista.add(t.id+':'+i);ponPista(t,i,p);$('pis')?.focus()};
 $('b-lec').onclick=()=>{E.lec=!E.lec;E.vis={};pinta()};
 $('b-hoja').onclick=()=>{E.hoja=!E.hoja;previo=null;mesa={};pinta()};
 $('pag').onclick=$('hoja').onclick=e=>{if(e.target.closest('[data-tr]')){E.vis={...E.vis,tr:!E.vis.tr};pinta();document.querySelector('[data-tr]')?.focus({preventScroll:true});return}const b=e.target.closest('[data-u]'),en=e.currentTarget.id;if(!b)return;const [t,j]=Vs.de[b.dataset.u];
@@ -358,7 +367,7 @@ $('b-son').onclick=()=>{E.son=!E.son;if(E.son)suena('ok');pinta()};$('c-son').on
 $('oir').onclick=e=>{const k=e.target.dataset.s;if(k)suena(k);if(k=='pasaje')confeti()};
 $('mo').onclick=e=>{const m=e.target.dataset.m;if(!m)return;E.modo=m;pinta()};
 $('glo').onchange=e=>{E.glo=e.target.value;pinta()};$('fun').onchange=e=>{E.fun=e.target.checked;pinta()};$('esp').onchange=e=>{E.esp=e.target.checked;pinta()};$('c-pis').onchange=e=>{E.pis=e.target.checked;pinta()};
-document.addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='Escape')$('msa').hidden=true;if(/^[1-9]$/.test(e.key)&&!$('ops').hidden)$('ops').children[e.key-1]?.click()});
+document.addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='Escape')$('msa').hidden=true;if(/^[1-9]$/.test(e.key)&&!$('ops').hidden)$('ops').querySelectorAll('[data-o],[data-f]')[e.key-1]?.click()});
 // ---- arranque
 const inicia=async d=>{let g=d&&d.S?d:null,v=null;if(!g)try{g=JSON.parse(localStorage.getItem('raiz-griego-2'));v=JSON.parse(localStorage.getItem('raiz-griego'))}catch{}
  if(g&&g.S&&g.on)E={...nuevo(),...g,on:Object.fromEntries(Object.keys(TODO).map(k=>[k,k in g.on?g.on[k]:TODO[k]]))};
