@@ -111,7 +111,7 @@ footer{color:var(--soft);font-size:14px;padding-block:14px 28px;border-top:1.5px
 </style>
 </div>
 </main>
-<section id="juego" aria-label="Pregunta"><div class="w"><div><div id="capt"></div><h2 id="tit"></h2><p id="ped"></p><div id="resu"></div><div id="ops"></div><div id="msg" aria-live="polite"></div><button id="sig" hidden></button></div>
+<section id="juego" aria-label="Pregunta"><div class="w"><div><div id="capt"></div><h2 id="tit"></h2><p id="ped"></p><div id="resu"></div><div id="ops"></div><p id="pul" hidden>Deja pulsada una opción para ver su señal.</p><div id="msg" aria-live="polite"></div><button id="seg" hidden>Siguiente</button><button id="sig" hidden></button></div>
 <div class="acc"><button id="resp">Ver la respuesta</button><button id="des">Deshacer</button></div></div></section>
 <div class="w" id="fin"><section id="notas" hidden aria-label="Marcas exegéticas y tus notas"></section>
 <style>
@@ -125,6 +125,14 @@ footer{color:var(--soft);font-size:14px;padding-block:14px 28px;border-top:1.5px
 <p><b>Viene de la base:</b> letras, vocales, acentos y signos; tronco, conjugación y persona de cada verbo; número y estado de los sustantivos; tipo de cada palabra y lo que lleva pegado al inicio. <b>Se coteja con <a href="https://github.com/Clear-Bible/macula-hebrew/blob/47db250bd55d0d8577f2a94fba114ef16c35b23c/WLC/lowfat/01-Gen-001-lowfat.xml">MACULA Hebrew</a>:</b> sujeto, objeto, complemento y predicado. Solo en 1:4 el juego se aparta, en אֶת־הָאוֹר, y lo explica allí. <b>No viene de ninguna base:</b> la relación entre oraciones, las glosas, las explicaciones, la lectura en letras latinas y la raíz escrita con sus tres letras.</p></details>
 <footer>Marcas exegéticas: lista y orden de W. D. Barrick, <i>Hebrew Exegesis I: Study Notes</i>, 82-86; la detección automática y las explicaciones son propuesta para revisar. Se apoyan en las oraciones de BHSA 2021, Eep Talstra Centre for Bible and Computer, CC BY-NC 4.0 (doi 10.17026/dans-z6y-skyh). Texto: Westminster Leningrad Codex 4.20. Morfología: Open Scriptures Hebrew Bible, CC BY 4.0. Sintaxis y glosas inglesas por palabra: <a href="https://github.com/Clear-Bible/macula-hebrew/" style="color:inherit">MACULA Hebrew</a>, Clear Bible y Cherith Analytics, CC BY 4.0, adaptadas. Glosa inglesa básica: léxico Brown-Driver-Briggs, dominio público. Las glosas en español, las relaciones entre oraciones y las formas de las opciones que no están en el versículo son un borrador para revisar.<div class="w"><p style="margin:10px 0">Idea y concepto: Jorge Blanco, 2026. Uso personal y educativo gratuito, citando al autor; no se permite venderla ni publicar versiones modificadas sin su permiso. Los textos y datos de terceros conservan sus licencias.</p></div></footer>
 </div>
+<style>
+#pul{margin:9px 0 0;color:var(--soft);font-size:15px}#ops [data-o]{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#juego.pausa #ops,#juego.pausa .di{display:none}#seg{background:var(--wine);color:#fff;border:1px solid var(--wine);border-radius:4px;font-weight:700;padding:6px 24px;margin-top:12px}#msg .mz{margin-top:7px}#msg .mz .he{font-size:1.1em}
+#sen{width:min(680px,calc(100vw - 16px));padding:14px 16px 16px}#sen h2{margin:0 0 6px}#sen-c{border-collapse:collapse;width:100%;font-size:16px;line-height:1.25}#sen-c :is(th,td){text-align:start;vertical-align:middle;padding:7px 8px;border-bottom:1px solid var(--line)}#sen-c thead th{color:var(--soft);font-weight:400;font-size:15px}#sen-c tbody tr{cursor:pointer}#sen-c .he{font-size:1.15em}#sen-c .md{white-space:nowrap}#sen-c .md .he{font-size:21px}
+#sen-c .on>*{background:var(--c);color:var(--bg);border-color:var(--c)}#sen-n{color:var(--soft);font-size:15px;margin:10px 0 0}#sen{padding-bottom:10px!important}#sen-c tr{scroll-margin-block:10px 75px}#sen-x{display:block;position:sticky;bottom:0;z-index:1;width:100%;margin:12px 0 0;box-shadow:0 0 0 10px var(--bg);border:0;border-radius:4px;background:var(--wine);color:#fff;font-weight:700;padding:4px 24px}
+@media(max-width:480px){#sen{padding:12px 10px}#sen-c{font-size:15px}#sen-c :is(th,td){padding:6px 5px}#sen-c .md .he{font-size:18px}}
+</style>
+<dialog id="sen" aria-labelledby="sen-t"><h2 id="sen-t"></h2><table id="sen-c"></table><p id="sen-n"></p><button id="sen-x">Cerrar</button></dialog>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Ayudas</h2>
 <label class="int"><input type="checkbox" id="a-esp">Marcar los espacios</label>
 <label class="int"><input type="checkbox" id="a-lec">Lectura en letras latinas</label>
@@ -250,25 +258,27 @@ const PREG={1:w=>`¿En qué tronco está la raíz <span class="he">${w.r}</span>
 6:w=>`¿Qué tipo de palabra falta aquí? ${w.pista}`,7:w=>{const a=!/^… /.test(w.ok[7]),z=/(^|\+ )… /.test(w.ok[7]);return `¿Qué lleva pegado <span class="he">${w.r}</span>, «${w.g[1][0]}», ${a&&z?'al inicio y al final':z?'al final':'al inicio'}?`}};
 const NIV={aprender:{esp:1,lec:0,ver:1,v:9,s:9,o:9},practicar:{esp:1,lec:0,ver:0,v:1,s:0,o:0},leer:{esp:0,lec:0,ver:0,v:0,s:0,o:0}};
 const vacio=()=>({h:[],no:{},sel:0,m:'',x:{}});
-let G={p:'Gen.1.3',nv:'aprender',a:{...NIV.aprender,i:'dos'},s:{}},S,P,W,K,FS,nuevo='';
+let G={p:'Gen.1.3',nv:'aprender',a:{...NIV.aprender,i:'dos'},s:{}},S,P,W,K,FS,nuevo='',pausa=null;
 const CAC={},HV={},VP={};let vista='';
 const LEX=new Map,LEC=new Map,LIB={};
 const PREP={'Gen.1.3':'3','Gen.1.4':'4','Gen.1.5':'5'};
 function abre(p,pas){G.p=p;P=pas;P.mk=P.mk||MAR[p]||[];W=P.w;K=Object.keys(W).map(Number);S=G.s[G.p]=G.s[G.p]||vacio();
- FS=[1,2,3,4,5,6,7].filter(f=>K.some(w=>W[w].q[f]));FS.push(8,9);if(P.o.length)FS.push(10);if(P.mk.length)FS.push(11)}
-const obj=f=>f==11?(S.fm?[]:P.mk.map(m=>m[0]*1000+m[1])):f==8?P.maq:f==9?P.u.map((_,i)=>i):f==10?P.o.map((_,i)=>i):K.filter(w=>W[w].q[f]),hay=(f,w)=>S.h.includes(f+'-'+w),
+ FS=[1,2,3,4,5,6,7].filter(f=>K.some(w=>W[w].q[f]));FS.push(9);if(P.o.length)FS.push(10);if(P.mk.length)FS.push(11)}
+const obj=f=>f==11?(S.fm?[]:P.mk.map(m=>m[0]*1000+m[1])):f==9?P.u.map((_,i)=>i):f==10?P.o.map((_,i)=>i):K.filter(w=>W[w].q[f]),hay=(f,w)=>S.h.includes(f+'-'+w),
 // orden del juego: cada verbo se trabaja hasta completarlo; después, las demás palabras por categorías
 pen=w=>[1,2,3,4,7].find(f=>W[w].q[f]&&!hay(f,w)),
 faltan=()=>K.filter(w=>W[w].t=='v'&&pen(w)),
 actual=()=>{const V=faltan(),el=(f,L)=>[f,L.includes(S.sel)?S.sel:L[0]];if(V.length){const w=el(0,V)[1];return [pen(w),w]}
  for(const f of [5,6,7]){const L=K.filter(w=>W[w].t!='v'&&W[w].q[f]&&!hay(f,w));if(L.length)return el(f,L)}
- for(const f of [8,9,10,11]){const L=obj(f).filter(w=>!hay(f,w));if(L.length)return f==8?[8,0]:el(f,L)}return [12,0]},
+ for(const f of [9,10,11]){const L=obj(f).filter(w=>!hay(f,w));if(L.length)return el(f,L)}return [12,0]},
 fase=()=>actual()[0],
 base=w=>W[w].t=='s'?5:6,
 alc=w=>W[w].t=='v'?1+[1,2,3,7].filter(f=>W[w].q[f]&&hay(f,w)).length:!hay(base(w),w)?0:W[w].q[7]&&hay(7,w)?2:1,
 // las vocales del verbo aparecen al acertarlas o, si no hay otra lectura posible, al completar la persona
 vocal=w=>W[w].q[4]?hay(4,w):[1,2,3].every(f=>!W[w].q[f]||hay(f,w)),
 ve=(c,w)=>c==0||hay(c,w)||(!W[w].q[c]&&(c==4||W[w].t=='v')&&vocal(w));
+// el maqqef aparece solo, al completar la palabra que lo lleva
+const guion=w=>P.maq.includes(w)&&[1,2,3,4,5,6,7].every(f=>!W[w].q[f]||hay(f,w));
 function nivelG(w){const p=S.x[w];return Math.min(p!=null?p:G.a[W[w].t],alc(w))}
 // ---- grupo de versículos: cada uno se construye completo; la página los reúne
 const lista=()=>{const l=[G.ini];if(!G.fin)return l;let p=G.ini;while(p!=G.fin&&l.length<400){p=vecino(1,p);if(!p||p.split('.')[0]!=G.ini.split('.')[0])break;l.push(p)}return l},
@@ -282,7 +292,7 @@ function sigue(){const L=lista(),i=L.indexOf(G.p);if(L[i+1])return{ini:L[i+1],de
 function mueve(d){const n=lista().length,mismo=(a,b)=>a.split('.')[0]==b.split('.')[0];let a=vecino(d,d>0&&G.fin?G.fin:G.ini);if(!a)return null;let z=a;for(let k=1;k<n;k++){const q=vecino(d,z);if(!q||!mismo(q,a))break;z=q}
  return d>0?{ini:a,fin:z==a?null:z}:{ini:z,fin:z==a?null:a}}
 function elige(ini,fin,cur){G.ini=ini;G.fin=fin||null;return cambia(cur||ini)}
-function barra(){const L=lista(),B=$('vs');let tot=0,ya=0;for(const id of L)con(id,()=>{const n=[1,2,3,4,5,6,7].reduce((a,f)=>a+K.filter(w=>W[w].q[f]).length,0)+P.maq.length+P.u.length+P.o.length+(S.fm?0:P.mk.length);tot+=n;ya+=fase()==12?n:Math.min(n,S.h.length)});const pc=tot?Math.round(ya/tot*100):0;$('ava').style.width=pc+'%';$('ava').setAttribute('aria-valuenow',pc);
+function barra(){const L=lista(),B=$('vs');let tot=0,ya=0;for(const id of L)con(id,()=>{const n=[1,2,3,4,5,6,7].reduce((a,f)=>a+K.filter(w=>W[w].q[f]).length,0)+P.u.length+P.o.length+(S.fm?0:P.mk.length);tot+=n;ya+=fase()==12?n:Math.min(n,S.h.length)});const pc=tot?Math.round(ya/tot*100):0;$('ava').style.width=pc+'%';$('ava').setAttribute('aria-valuenow',pc);
  $('b-hoja').setAttribute('aria-pressed',!!G.hoja);B.hidden=L.length<2;if(B.hidden){B.innerHTML='';return}
  const x=B.scrollLeft;B.innerHTML=L.map(id=>{const [,c,v]=parte(id);return `<button data-v="${id}" class="${hecho(id)?'ok':''}"${id==G.p?' aria-current="true"':''} aria-label="${nombre(id)}">${v==1||id==L[0]?c+':'+v:v}</button>`}).join('');B.scrollLeft=x;
  const e=B.querySelector('[aria-current]');if(e){const l=e.offsetLeft-B.offsetLeft;if(l<B.scrollLeft||l+e.offsetWidth>B.scrollLeft+B.clientWidth)B.scrollLeft=l-B.clientWidth/2}}
@@ -293,7 +303,7 @@ function verso(id,vivo){return con(id,()=>{const f=fase(),fin=f>8,an=VP[id]||{},
   if(fin)tx=fu[0]+fu[1].replace('׀',' ׀');
   else{tx=p.l.map(([a,b,z,c,cae,pre],k)=>{const v=ve(c,w),caida=cae&&(hay(cae==1?2:cae,w)||(!W[w].q[cae==1?2:cae]&&vocal(w)));
     if(cae)return v&&!caida?(ll=false,`<i class="y">${a}</i>`):'';
-    if(!v){ll=false;return `<i>${z}</i>`}const voc=c>=5||vocal(w),t=voc?(pre&&!hay(7,w)?pre:b):a;if(!voc)ll=false;ah[w+'-'+k]=t;return `<i class="y${vivo&&vista==id&&an[w+'-'+k]!=t?' nw':''}">${t}</i>`}).join('');if(m)tx+=hay(8,w)?'<i class="y">־</i>':'<i>־</i>'}
+    if(!v){ll=false;return `<i>${z}</i>`}const voc=c>=5||vocal(w),t=voc?(pre&&!hay(7,w)?pre:b):a;if(!voc)ll=false;ah[w+'-'+k]=t;return `<i class="y${vivo&&vista==id&&an[w+'-'+k]!=t?' nw':''}">${t}</i>`}).join('');if(m)tx+=guion(w)?'<i class="y">־</i>':'<i>־</i>'}
   ah[w]=fin?2:ll?1:0;const nw=vivo&&vista==id&&fin&&an[w]!=2;
   // en los libros poéticos, línea nueva tras ʿole weyored o atnaj: la división es la de los acentos
   let sal='';if(poe){const at=/\u0591/.test(fu[0]),hol=/\u05AB/.test(fu[0]);if(hol&&!/[\u05A5\u05AA].*$/.test(fu[0].split('\u05AB')[1]||''))ole=1;else if(hol||ole||at){sal=w<K.length?'<span class="b"></span>':'';ole=0}}
@@ -320,8 +330,8 @@ function pinta(){
    const nu=nuevo==c+'-'+w||((nuevo=='4-'+w||(!p.q[4]&&/^[123]-/.test(nuevo)&&nuevo.slice(2)==w&&vocal(w)))&&a!=b)||(nuevo=='7-'+w&&pre)||(nuevo=='fin'&&b!=z)||(nuevo=='ini'&&c==0);
    const col=nu&&/^(4-|fin)/.test(nuevo)?'voc':C[c];
    return `<button class="cel${v?' v':''}${caida?' cae':''}${v&&nu&&!caida?' nueva':''}${fin&&cae?' fuera':''}" style="--c:var(--${col})" data-c="${w}-${k}"${v&&!(fin&&cae)?'':' tabindex="-1"'} aria-label="${v?a+(caida?', letra caída':''):'por descubrir'}"><i class="he">${v?t:''}</i></button>`}).join('');
-  if(w<K.length){const mq=P.maq.includes(w)&&hay(8,w),pq=fin&&P.paseq.includes(w),e=G.a.esp||fin;
-   cs+=`<button class="cel${mq||pq?' v':e?' esp':''}${(mq&&nuevo=='8-'+w)||((mq||pq)&&nuevo=='fin')?' nueva':''}" style="--c:var(--voc)" tabindex="-1" aria-label="${mq?'maqqef':pq?'páseq':e?'espacio':'por descubrir'}"><i class="he">${mq?'־':pq?'׀':''}</i></button>`}
+  if(w<K.length){const mq=guion(w),pq=fin&&P.paseq.includes(w),e=G.a.esp||fin;
+   cs+=`<button class="cel${mq||pq?' v':e?' esp':''}${(mq&&nuevo.endsWith('-'+w)&&/^[1-7]-/.test(nuevo))||((mq||pq)&&nuevo=='fin')?' nueva':''}" style="--c:var(--voc)" tabindex="-1" aria-label="${mq?'maqqef':pq?'páseq':e?'espacio':'por descubrir'}"><i class="he">${mq?'־':pq?'׀':''}</i></button>`}
   const e=nivelG(w),g=e?p.g[Math.min(e,p.g.length-1)]:N,ap=alc(w)>0,L=G.a.lec&&p.lee&&(p.t=='v'?vocal(w):hay(base(w),w)&&(!p.q[7]||hay(7,w))),q=f<8?w==S.sel:f==9?un(w)==S.sel:f==10&&P.o[S.sel][0].includes(w),U=un(w),fn=!fin?'':U<0?(p.fn||p.t=='v'?`<small class="fn v">${p.fn||'verbo'}</small>`:''):hay(9,U)?`<small class="fn${nuevo=='9-'+U?' nu':''}">${P.u[U][1]}</small>`:'';
   const mk=fin?P.mk.filter(m=>m[1]==w&&hay(11,m[0]*1000+w)):[];
   return `<div class="pal"><div class="fila">${cs}</div>${mk.length?`<span class="mks">${mk.map(m=>nu(m[0],nuevo=='11-'+(m[0]*1000+w))).join('')}</span>`:''}<button class="gl${q?' sel':''}" data-g="${w}" style="--c:var(--${C[Math.min(f,10)]});--e:${w<K.length?'var(--t)':'0px'}" aria-label="Palabra ${w}: ${g?(g[0]||g[1])+', ocultar glosa':'mostrar glosa'}"><span class="n">${w}</span>${g?(G.a.i!='en'?(g[0]?`<b lang="es">${g[0]}</b>`:G.a.i=='es'?`<em lang="en">${g[1]}</em>`:''):'')+(G.a.i!='es'?`<em lang="en">${g[1]}</em>`:''):ap?'<em>·  ·  ·</em>':''}${L?`<small>${p.lee}</small>`:''}${fn}</button></div>`}).join('');
@@ -342,12 +352,12 @@ function pinta(){
   rotulo(cap,f==9?`¿Qué función cumple <span class="he">${t}</span>?`:w?'¿Qué hace esta oración respecto a la anterior?':'¿Qué hace esta oración en el relato?',1);
   $('ops').style.setProperty('--c',`var(--${C[f]})`);
   $('ops').innerHTML=(f==9?FUN:REL).map((q,i)=>`<button data-o="${i}" class="${no.includes(i)?'no':''}">${q[0]}</button>`).join('')}
- else if(f==8){const no=S.no['8']||[],r=P.maq.filter(w=>!hay(8,w)).length;rotulo(FA[8],`El maqqef es el guion hebreo: une dos palabras que se leen juntas. En este versículo ${P.maq.length>1?'hay '+P.maq.length:'hay uno'}${r<P.maq.length?`; falta${r>1?'n':''} ${r}`:''}. ¿Entre qué palabras está?`);
-  $('ops').style.setProperty('--c','var(--voc)');
-  $('ops').innerHTML=K.slice(0,-1).filter(w=>!hay(8,w)).map(w=>`<button data-o="${w}" class="${no.includes(w)?'no':''}">${w} y ${w+1}</button>`).join('')}
  else{const w=S.sel,no=S.no[f+'-'+w]||[];
   rotulo(`${FA[f]} · palabra ${w}${vb&&VT.length>1?` · verbo ${VT.indexOf(w)+1} de ${VT.length}`:''}`,PREG[f](W[w]),f==7);$('ped').innerHTML+=(W[w].dud?'<br><b>Reparto por confirmar:</b> en esta forma no es seguro qué letras son de la raíz.':'');$('ops').style.setProperty('--c',`var(--${C[f]})`);
   $('ops').innerHTML=W[w].q[f].map((o,i)=>`<button data-o="${i}" class="${no.includes(i)?'no':''}">${f==4?`<span class="he">${o[0]}</span>`:o[0]}</button>`).join('')}
+ const ps=pausa;pausa=null;$('juego').classList.toggle('pausa',!!ps);$('seg').hidden=!ps;if(ps)$('resp').disabled=true;
+ if(ps){const q=W[ps[1]];$('juego').style.setProperty('--ca',`var(--${C[ps[0]]})`);$('capt').textContent=`${FA[ps[0]]} · palabra ${ps[1]}`;$('tit').innerHTML='Sí: '+q.ok[ps[0]];$('ped').innerHTML=''}
+ $('pul').hidden=!!ps||fx||[7,11].includes(f)||f==4;
  $('msg').innerHTML=S.m;$('resu').innerHTML=fx?marcador():'';$('pts').hidden=G.pun===false;$('pts').innerHTML=`${cuenta().tot} <span>puntos</span>`;$('b-son').setAttribute('aria-pressed',G.son!==false);$('b-son').title=G.son===false?'Activar los sonidos':'Silenciar';$('c-son').checked=G.son!==false;$('c-pun').checked=G.pun!==false;notas(fx);barra();hoja();
  for(const b of $('niv').children)b.setAttribute('aria-pressed',b.dataset.n==G.nv);
  $('avi').hidden=$('auto').hidden=!P.auto;$('rei').disabled=!S.h.length;
@@ -370,9 +380,9 @@ function pinta(){
 }
 const glo=o=>(o[2]?`<b lang="es">«${o[2]}»</b> `:'')+`<em lang="en">${o[3]}</em>`;
 // ---- puntaje: S.q guarda los puntos de cada pregunta; G.M, el mejor resultado de cada versículo
-const claveMal=(f,w)=>f==8?'8':f==11?'11-'+Math.floor(w/1000):f+'-'+w,pl=(n,a)=>`${n} ${a}${n==1?'':'s'}`,claveP=()=>'~'+G.ini+'~'+G.fin;
+const claveMal=(f,w)=>f==11?'11-'+Math.floor(w/1000):f+'-'+w,pl=(n,a)=>`${n} ${a}${n==1?'':'s'}`,claveP=()=>'~'+G.ini+'~'+G.fin;
 const anotaMal=(f,w)=>{(S.mal=S.mal||{})[claveMal(f,w)]=1};
-function puntua(f,w,vista){const k=claveMal(f,w),n=vista?PUNTOS.vista:S.mal?.[k]?PUNTOS.fallo:PUNTOS.bien,q=S.q=S.q||{},x=f+'-'+w;if(f==8||f==11)delete S.mal?.[k];return q[x]=Math.min(q[x]??9,n)}
+function puntua(f,w,vista){const k=claveMal(f,w),n=vista?PUNTOS.vista:S.mal?.[k]?PUNTOS.fallo:PUNTOS.bien,q=S.q=S.q||{},x=f+'-'+w;if(f==11)delete S.mal?.[k];return q[x]=Math.min(q[x]??9,n)}
 function cuentaVerso(id){const o={id,pre:0,pal:0,ver:0,n:0,b:0,acab:false,lleno:false,limpio:true};
  con(id,()=>{let viejo=!S.h.length;const x=k=>S.q?.[k];
   for(const k of S.h){const p=x(k);if(p==null){viejo=true;continue}o.pre+=p;o.n++;if(p>=2)o.b++;else o.limpio=false}
@@ -389,15 +399,14 @@ function celebra(c0,g,vista,palabra){const c1=cuenta(),i=c1.l.findIndex(x=>x.id=
 function marcador(){if(G.pun===false)return '';const o=cuenta(),v=o.l.find(x=>x.id==G.p),todo=o.acab,z=todo?o:v,tot=todo?o.tot:v.pre+v.pal+v.ver;if(!z.n)return '';
  const M=G.M||{},ids=todo?o.l.map(x=>x.id):[G.p],mj=ids.every(x=>M[x])?ids.reduce((a,x)=>a+M[x].p,0)+(todo&&G.fin?M[claveP()]?.p||0:0):0,k=Object.keys(M),n=k.filter(x=>x[0]!='~').length;
  return `<p class="mar"><b>${pl(tot,'punto')}</b> · ${Math.round(z.b/z.n*100)} % a la primera${mj>tot?` · tu mejor resultado aquí: ${mj}`:''}</p><p class="des">${G.fin?(todo?citaG():nombre(G.p))+'. ':''}Preguntas ${z.pre} · palabras sin fallos ${z.pal} · ${todo&&G.fin?'versículos':'versículo'} ${z.ver}${todo&&G.fin?` · pasaje ${o.pas}`:''}.</p>${n?`<p class="des">En total: ${k.reduce((a,x)=>a+M[x].p,0)} puntos en ${pl(n,'versículo')}, contando solo tu mejor resultado en cada uno.</p>`:''}`}
-function acierta(f,w,vista){const c0=cuenta(),g=puntua(f,w,vista),pal=f<8&&[1,2,3,4,5,6,7].every(x=>!W[w].q[x]||x==f||hay(x,w));coloca(f,w);celebra(c0,g,vista,pal);pinta()}
-function coloca(f,w){S.h.push(f+'-'+w);nuevo=f+'-'+w;const ver=f<8&&W[w].t=='v';S.sel=ver&&pen(w)?w:0;
+function acierta(f,w,vista){pausa=f<6&&matiz(f,W[w])?[f,w]:null;const c0=cuenta(),g=puntua(f,w,vista),pal=f<8&&[1,2,3,4,5,6,7].every(x=>!W[w].q[x]||x==f||hay(x,w));coloca(f,w);celebra(c0,g,vista,pal);const ps=pausa;pinta();if(ps)$('seg').focus({preventScroll:true})}
+function coloca(f,w){let mz='';S.h.push(f+'-'+w);nuevo=f+'-'+w;const ver=f<8&&W[w].t=='v';S.sel=ver&&pen(w)?w:0;
  if(f==11){const n=Math.floor(w/1000);S.sel=obj(11).find(k=>Math.floor(k/1000)==n&&!hay(11,k))||0;S.m=`<p><b>Sí.</b> ${ficha(n,w%1000)}</p>`;return}
- if(f==8)S.m=`<p><b>Sí: un maqqef une las palabras ${w} y ${w+1}.</b></p>`;
- else if(f>8){const x=(f==9?P.u:P.o)[w];S.m=`<p><b>Sí: ${x[1]}.</b> ${x[2]}</p>`}
- else{const q=W[w],o=q.q[f].find(x=>x[0]==q.ok[f]);S.m=`<p>${f>3?`<span class="f he">${o[1]}</span>`:''}<b>Sí: ${f==4?'esas son las vocales':o[0]}, palabra ${w}.</b> ${q.si[f]}</p>`}
+ if(f>8){const x=(f==9?P.u:P.o)[w];S.m=`<p><b>Sí: ${x[1]}.</b> ${x[2]}</p>`}
+ else{const q=W[w],o=q.q[f].find(x=>x[0]==q.ok[f]);S.m=`<p>${f>3?`<span class="f he">${o[1]}</span>`:''}<b class="di">Sí: ${f==4?'esas son las vocales':o[0]}, palabra ${w}.</b> ${q.si[f]}</p>${mz=matiz(f,q)}`}
  if(ver&&!pen(w)){const g=W[w].g.at(-1);S.m+=`<p><b>Verbo completo:</b> <span class="he" style="font-size:24px">${P.fu[w-1][0].replace(/[\u0591-\u05AF\u05BD]/g,'')}</span> ${glo([0,0,g[0],g[1]])}.${faltan().length?` Sigue la palabra ${actual()[1]}.`:''}</p>`}
- if(f<9&&fase()>8){nuevo='fin';if(!P.o.length&&!P.u.length)S.m='';const n=K.reduce((s,w)=>s+W[w].l.filter(x=>x[4]).length,0);
-  S.m=`<p><b>Texto completo, como en el Códice de Leningrado.</b> ${n?`Se ${n>1?'retiraron las '+n+' letras caídas':'retiró la letra caída'} y aparecieron`:'Aparecieron'} los acentos${P.paseq.length?' y el páseq, la raya que separa las palabras 2 y 3':''}. ${fase()<11?'Ahora toca ver cómo se unen las palabras.':''}</p>`}}
+ if(f<9&&fase()>8){nuevo='fin';if(!P.o.length&&!P.u.length)S.m=mz;const n=K.reduce((s,w)=>s+W[w].l.filter(x=>x[4]).length,0);
+  S.m=mz+`<p><b>Texto completo, como en el Códice de Leningrado.</b> ${n?`Se ${n>1?'retiraron las '+n+' letras caídas':'retiró la letra caída'} y aparecieron`:'Aparecieron'} los acentos${P.paseq.length?' y el páseq, la raya vertical que separa dos palabras':''}. ${P.maq.length?`El guion que ves es el maqqef: une palabras que se leen juntas. `:''}${fase()<11?'Ahora toca ver qué hace cada palabra en la oración.':''}</p>`}}
 // ---- marcas exegéticas: lista y orden de Barrick (Study Notes, 82-86); nombres y explicaciones en español, propuesta para revisar
 const BAR=[['Wayyiqtol y weqatal','v',0,'El wayyiqtol encadena acciones; el weqatal relaciona ideas entre sí.','¿Qué viene antes y qué después?'],
 ['Cláusula disyuntiva','d',1,'Empieza con <span class="he">ו</span> y una palabra que no es el verbo. Interrumpe la cadena.','¿Contrasta («pero») o da información de fondo?'],
@@ -430,10 +439,9 @@ function notas(fx){const T=[...new Set(P.mk.map(m=>m[0]))],B=$('notas');B.hidden
 $('notas').oninput=e=>{const n=e.target.dataset.nt;if(!n)return;(S.nt=S.nt||{})[n]=e.target.value;try{localStorage.setItem('raiz-texto-3',JSON.stringify(G))}catch(e){}};
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.fm){const c0=cuenta();S.fm=1;S.m='';celebra(c0);return pinta()}
- if(b.dataset.mk){const n=+b.dataset.mk;S.sel=obj(11).find(k=>Math.floor(k/1000)==n&&!hay(11,k))||0;S.m='';return pinta()}const f=fase(),i=+b.dataset.o,w=f==8?i:S.sel;
- const k=f==8?'8':f+'-'+w,falla=leve=>{(S.no[k]=S.no[k]||[]).includes(i)||S.no[k].push(i);if(!leve)anotaMal(f,w)};
- if(f==8){if(P.maq.includes(i))return acierta(8,i);falla();S.m=`<p>Entre la ${i} y la ${i+1} hay un espacio normal.</p>`}
- else if(f>8){const x=(f==9?P.u:P.o)[w],o=(f==9?FUN:REL)[i],nt=x.at(-1)[o[0]];if(o[0]==x[1])return acierta(f,w);falla(nt?.startsWith('Buena'));
+ if(b.dataset.mk){const n=+b.dataset.mk;S.sel=obj(11).find(k=>Math.floor(k/1000)==n&&!hay(11,k))||0;S.m='';return pinta()}const f=fase(),i=+b.dataset.o,w=S.sel;
+ const k=f+'-'+w,falla=leve=>{(S.no[k]=S.no[k]||[]).includes(i)||S.no[k].push(i);if(!leve)anotaMal(f,w)};
+ if(f>8){const x=(f==9?P.u:P.o)[w],o=(f==9?FUN:REL)[i],nt=x.at(-1)[o[0]];if(o[0]==x[1])return acierta(f,w);falla(nt?.startsWith('Buena'));
   S.m=`<p><b>${o[0][0].toUpperCase()+o[0].slice(1)}: ${nt?.startsWith('Buena')?'también se puede defender.':'no es la respuesta aquí.'}</b> ${nt||o[1]}${f==10&&!nt?`<br><span class="f he">${o[2]}</span>${glo([0,0,o[3],o[4]])}, ${o[5].replace('Gen.','Génesis ').replace('.',':')}`:''}</p>`}
  else{const q=W[w],o=q.q[f][i];if(o[0]==q.ok[f])return acierta(f,w);falla();
   S.m=!o[1]?`<p><b>No es esa.</b> ${o[4]||(f==5?'Este sustantivo no aparece en plural en la Biblia hebrea.':`La raíz <span class="he">${q.r}</span> no aparece en ${o[0]} en la Biblia hebrea.`)}</p>`
@@ -451,7 +459,22 @@ $('tab').onclick=e=>{const g=e.target.closest('[data-g]'),c=e.target.closest('[d
 $('b-son').onclick=()=>{G.son=G.son===false;if(G.son)suena('ok');pinta()};$('c-son').onchange=e=>{G.son=e.target.checked;if(G.son)suena('ok');pinta()};$('c-pun').onchange=e=>{G.pun=e.target.checked;pinta()};
 $('oir').onclick=e=>{const k=e.target.dataset.s;if(k)suena(k);if(k=='pasaje')confeti()};
 {const m=matchMedia('(max-width:600px)'),va=()=>m.matches?$('capt').before($('pyt')):$('bar').append($('pyt'));m.addEventListener('change',va);va()}   // en el teléfono, junto a la pregunta
-$('resp').onclick=()=>{const f=fase();acierta(f,f==8?P.maq.find(w=>!hay(8,w)):S.sel,1)};
+$('seg').onclick=()=>{S.m='';pinta()};
+// ---- dejar pulsada una opción: cuadro con la señal de cada forma
+let crono=0,desde=null,traga=0;
+function senales(b){const f=fase(),i=+b.dataset.o,D=f<8?cuadro(f,W[S.sel]):cuadro(f);if(!D||!D.l[i])return false;
+ $('sen').style.setProperty('--c',`var(--${C[f]})`);$('sen-t').textContent=D.t;$('sen-n').innerHTML=heb(D.n);
+ $('sen-c').innerHTML=`<thead><tr><th scope="col">Forma</th>${D.c.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${D.l.map((r,k)=>`<tr data-k="${k}"${k==i?' class="on" aria-current="true"':''}><th scope="row">${r[0]}</th>${r.slice(1).map((x,z)=>`<td${z&&f!=10?' class="md"':''}>${heb(x)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ $('sen').showModal();$('sen').scrollTop=0;$('sen').querySelector('.on').scrollIntoView({block:'nearest'});return true}
+$('ops').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-o]');clearTimeout(crono);if(!b||e.button)return;desde=[e.clientX,e.clientY];crono=setTimeout(()=>{crono=0;if(senales(b))traga=1},450)});
+addEventListener('pointermove',e=>{if(crono&&desde&&Math.hypot(e.clientX-desde[0],e.clientY-desde[1])>10){clearTimeout(crono);crono=0}});
+for(const t of ['pointerup','pointercancel'])addEventListener(t,()=>{clearTimeout(crono);crono=0;if(traga)setTimeout(()=>traga=0,120)});
+// al soltar el dedo no se responde ni se cierra el cuadro
+addEventListener('click',e=>{if(traga){traga=0;e.stopPropagation();e.preventDefault()}},true);
+$('ops').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-o]');if(!b)return;if($('sen').open||senales(b))e.preventDefault()});
+$('sen-c').onclick=e=>{const r=e.target.closest('tr[data-k]');if(r)for(const x of $('sen-c').querySelectorAll('tr[data-k]')){x.classList.toggle('on',x==r);x==r?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')}};
+$('sen-x').onclick=()=>$('sen').close();$('sen').onclick=e=>{if(e.target==$('sen'))$('sen').close()};
+$('resp').onclick=()=>{const f=fase();acierta(f,S.sel,1)};
 $('des').onclick=()=>{const u=S.h.pop();if(u)S.sel=+u.split('-')[1];S.m='';pinta()};
 $('rei').onclick=()=>{const nt=S.nt;G.s[G.p]=vacio();S=G.s[G.p];if(nt)S.nt=nt;nuevo='ini';pinta()};
 /* ---------- elegir el texto ---------- */
@@ -501,7 +524,7 @@ GN={ms:'masculino singular',fs:'femenino singular',mp:'masculino plural',fp:'fem
 CLI={'1cs':'me','2ms':'te','2fs':'te','3ms':'lo','3fs':'la','1cp':'nos','2mp':'los','2fp':'las','3mp':'los','3fp':'las'},
 PRN={'1cs':'mí','2ms':'ti','2fs':'ti','3ms':'él','3fs':'ella','1cp':'nosotros','2mp':'ustedes','2fp':'ustedes','3mp':'ellos','3fp':'ellas'},
 TS={q:'No añade letras: la raíz queda como está.',N:'Su señal es la נ al inicio o, tras un prefijo, el dagesh en la primera letra de la raíz.',p:'Su señal es el dagesh en la segunda letra de la raíz.',P:'Dagesh en la segunda letra y vocal «u» en la primera.',h:'Su señal es la ה al inicio o, tras un prefijo, la vocal «a» bajo él; a menudo hay una «i» larga.',H:'Vocal «o» o «u» en el prefijo.',v:'Tronco propio de este verbo, «postrarse». Su señal es השת, o שת tras un prefijo.',t:'Su señal es la ת antes de la raíz: הת, ית o מת.'},
-TC={p:'Marca la persona solo al final. Suele ver la acción como un todo.',q:'Perfecto con ו al inicio: suele continuar un futuro o una instrucción.',i:'Marca la persona al inicio, con un preformativo. Suele ver la acción como abierta, repetida o futura.',w:'ו con pátaj y forma con prefijo: la narración avanza.',j:'Expresa deseo u orden sobre otro.',h:'Expresa la voluntad de quien habla: «quiero», «vamos a».',v:'Es una orden, y no lleva prefijo de persona.',r:'No marca persona: tiene género y número, como un nombre.',s:'Dice cómo quedó algo: «hecho», «plantado». Tiene género y número.',c:'No marca persona. A menudo lleva una preposición al inicio.',a:'No marca persona. Suele reforzar a otro verbo.'},
+TC={p:'Marca la persona solo al final.',q:'Es un perfecto con ו al inicio.',i:'Marca la persona al inicio, con un preformativo.',w:'Lleva ו, normalmente con pátaj y dagesh en la letra siguiente, y marca la persona al inicio.',j:'Marca la persona al inicio, como el imperfecto; a veces es más breve.',h:'Es de primera persona y suele acabar en ־ָה.',v:'No lleva preformativo de persona.',r:'No marca persona: tiene género y número, como un nombre.',s:'No marca persona: tiene género y número.',c:'No marca persona. A menudo lleva una preposición al inicio.',a:'No marca persona y no cambia de forma.'},
 TIP=[...PAS[4].w[3].q[6]].map(x=>[...x]);
 TIP.splice(3,0,['pronombre','הוּא','él','he','Ocupa el lugar de un nombre.']);TIP.push(['relativo','אֲשֶׁר','que','which','Introduce algo más sobre un nombre.'],['interrogativo','מִי','¿quién?','who?','Hace una pregunta.'],['interjección','הִנֵּה','he aquí','behold','Llama la atención.'],['artículo','הַ','el, la','the','Hace definida la palabra.']);
 // por qué no se escribe una letra de la raíz (claves de motivos.py)
@@ -526,7 +549,7 @@ function sinDagesh(st,l,r,ve){
  const g='אהחער'.includes(y[0]);if(st=='N'&&!g)return '';const ini={p:'Su señal es el dagesh en la segunda letra de la raíz',P:'Su señal es el dagesh en la segunda letra y la vocal «u» en la primera',N:'Tras un prefijo, su señal es el dagesh en la primera letra de la raíz'}[st];
  return g?`${ini}, pero la ${y[0]} no lo admite. Se reconoce por las vocales.`:`${ini}, pero en esta forma la ${y[0]} no lo lleva escrito. Se reconoce por las vocales.`}
 function arma(bi,ws){
- const P={auto:1,es:'',en:'',w:{},maq:[],paseq:[],fu:[],u:[],o:[],ket:[],disc:[],arch:IDX[bi][0],url:`https://github.com/openscriptures/morphhb/blob/db6c5c9b46b8f39346f10915ddb1a70dcd429901/wlc/${IDX[bi][0]}.xml`},un={};
+ const P={auto:1,es:'',en:'',w:{},maq:[],paseq:[],fu:[],u:[],o:[],ket:[],disc:[],arch:IDX[bi][0],url:`https://github.com/openscriptures/morphhb/blob/COMFULL/wlc/${IDX[bi][0]}.xml`},un={};
  ws.forEach((x,n)=>{n++;const [base,seg='',mo,key,cats,gl='',rol='',tr='',ket='',raiz='',mot='',dud='',otra='']=x,L=LEX.get(key)||{},sg=base.split('/'),cd=mo.slice(1).split('/');
   while(cd.length>sg.length)cd.pop();
   let e=cd.length-1;while(e>0&&cd[e][0]=='S')e--;
@@ -592,7 +615,7 @@ function arma(bi,ws){
      const ar=()=>/^(agua|alma)$/.test(z)?'el ':pl?(f?'las ':'los '):f?'la ':'el ';
      for(const y of [...pz].reverse())z=y=='y'?'y '+z:y=='el, la'?ar()+z:y.includes('+')?y.split(' ')[0]+' '+ar()+z:y=='que'?'que '+z:y=='¿…?'?'¿'+z+'?':y+' '+z;z=contrae(z)}
    g.push([z||'',all||g.at(-1)[1]])}
-  P.w[n]={...P.w[n],t,r,l,q,ok,si,g,lee:tr,dud:!!dud};if(otra)P.disc.push([n,r,otra]);
+  P.w[n]={...P.w[n],...(t=='v'?{inf:Object.fromEntries(Object.entries(L.v||{}).map(([a,v])=>[TR[a]||TX[a]||a,v[1]?.[7]])),prep:ini.filter(y=>y[0]=='R').length?letras(sg[pre.findLastIndex(y=>y[0]=='R')])[0]:''}:{pron:suf.some(y=>y[1]=='p')}),t,r,l,q,ok,si,g,lee:tr,dud:!!dud};if(otra)P.disc.push([n,r,otra]);
   const FNX={Tn:'negación',Tr:'relativo',C:'conector'}[c];if(FNX)P.w[n].fn=FNX;else if(rol){const f=rol[0];if(f!='v')(un[rol]=un[rol]||[]).push(n);else if(t!='v')P.w[n].fn='verbo'}
   if(seg.includes('־'))P.maq.push(n);if(seg.includes('׀'))P.paseq.push(n);if(seg.includes('׃'))l.at(-1)[2]+='׃';if(ket)P.ket.push([n,ket]);
   P.fu.push([base.replace(/\//g,''),seg,mo,desc(cd),key.replace(/^@/,''),''])});
@@ -600,6 +623,66 @@ function arma(bi,ws){
  P.u=Object.entries(un).map(([r,w])=>[w,RL[r[0]],FUN.find(x=>x[0]==RL[r[0]])[1],{}]).sort((a,b)=>a[0][0]-b[0][0]);
  return P}
 const desc=cd=>cd.map(c=>c[0]=='V'?`verbo: ${TR[c[1]]||TX[c[1]]}, ${CJ[c[2]]}${c[3]?', '+(PE[c.slice(3)]||GN[c.slice(3,5)]||''):''}`:c=='Np'?'nombre propio':c[0]=='N'?`sustantivo: ${({s:'singular',p:'plural',d:'dual'})[c.at(-2)]}, ${c.at(-1)=='c'?'constructo':'absoluto'}`:c[0]=='S'?'pronombre o letra añadida'+(PE[c.slice(2)]?': '+PE[c.slice(2)]:''):c=='Rd'?'preposición con artículo':tipo(c)).join(' + ');
+/* ---------- matices y señales: textos propios, propuesta para revisar con las gramáticas ---------- */
+// MZ: qué aporta cada forma, sin equivalencias rígidas. Se muestra al acertar.
+const COMO=t=>`Tronco poco frecuente que ocupa el lugar del ${t}, sobre todo en raíces huecas o con una letra repetida: suele tener sus mismos matices.`,
+MZ={1:{
+qal:'Es el tronco básico: enuncia la acción o el estado sin añadir causa, resultado ni reflexividad.',
+nifal:'El sujeto suele recibir la acción («ser visto») o quedar implicado en ella («guardarse», «reunirse»). En algunos verbos es solo su forma habitual, con sentido activo: נִלְחַם, «pelear».',
+piel:'No equivale siempre a «intensivo». Según el verbo, lleva a un estado («hacer santo»), saca un verbo de un nombre o indica acción repetida. En muchos es solo su forma habitual: דִּבֶּר, «hablar».',
+pual:'Es el pasivo del piel: el sujeto recibe la acción o queda en el estado que el piel produce. Quién lo hace suele quedar sin decir.',
+hifil:'Suele ser causativo: el sujeto hace que alguien actúe o que algo ocurra («hacer salir»). No siempre: algunos verbos tienen aquí un sentido propio, como הִשְׁכִּים, «madrugar».',
+hofal:'Es el pasivo del hifil: al sujeto lo ponen en esa acción o situación («ser traído»). Quién lo hace suele quedar sin decir.',
+hitpael:'La acción suele volver sobre el sujeto («santificarse») o darse entre varios. También puede ser repetida, como הִתְהַלֵּךְ, «andar de un lado a otro». Rara vez es pasivo.',
+hishtafel:'Se dice de quien se inclina o se postra, ante Dios o ante una persona: el contexto decide si es adoración o respeto. Los léxicos antiguos lo explican como hitpael de שׁחה; muchos modernos, como tronco propio de חוה.',
+polel:COMO('piel'),poel:COMO('piel'),pilpel:COMO('piel'),palel:COMO('piel'),pilel:COMO('piel'),polal:COMO('pual'),poal:COMO('pual'),pulal:COMO('pual'),polpal:COMO('pual'),hitpolel:COMO('hitpael'),hitpalpel:COMO('hitpael'),hitpoel:COMO('hitpael'),
+'qal pasivo':'Es un pasivo antiguo del qal: el sujeto recibe la acción. Se escribe como un pual o un hofal, pero su sentido parte del qal.','':'Es una forma muy rara: su matiz lo deciden el contexto y el léxico.'},
+2:{
+perfecto:'Mira la acción como un todo, sin detenerse en su desarrollo. En un relato suele ser pasado; con verbos de estado o de saber puede ser presente («sé»). En poesía y profecía, el tiempo lo decide el contexto.',
+weqatal:'Suele continuar lo que otra forma inició: futuro, instrucción o consecuencia («y entonces harás»). En un relato puede expresar costumbre («solía…»). A veces es solo «y» más un perfecto normal.',
+imperfecto:'Mira la acción sin darla por completa: futuro, costumbre, algo en curso, o posible y debido («puede», «debe»). En poesía también puede hablar del pasado.',
+wayyiqtol:'Es la forma propia del relato: presenta un hecho, casi siempre pasado, y lo enlaza con lo anterior. Suele ser el paso siguiente, pero también puede ser consecuencia, explicación o resumen.',
+yusivo:'Expresa voluntad sobre otro: orden, ruego, permiso o bendición, según quién habla y a quién. Con אַל, prohíbe o pide que algo no ocurra.',
+cohortativo:'Quien habla expresa su propia voluntad: decisión, deseo o petición de permiso; en plural, invitación («vamos»). Después de otra forma de voluntad puede decir para qué.',
+imperativo:'Pide algo directamente a quien escucha: orden, invitación, permiso o, ante un superior, súplica. No se usa para prohibir: para eso están לֹא y אַל con otra forma.',
+participio:'Presenta la acción como algo que caracteriza a alguien o algo: en curso, habitual o a punto de ocurrir. No fija el tiempo. También puede ser un nombre: שֹׁמֵר, «guardián».',
+'participio pasivo':'Presenta el estado que deja una acción: «escrito», «bendito». Mira la condición en que está algo, más que a quien la causó.',
+'infinitivo constructo':'Nombra la acción, como «el hacer», sin decir quién ni cuándo.',
+'infinitivo absoluto':'Nombra la acción sin persona ni tiempo. Junto a un verbo de su misma raíz lo refuerza o indica continuidad («ciertamente», «sin cesar»). Solo, puede valer como orden o continuar a otro verbo.'},
+5:{
+singular:'Suele nombrar a uno solo, pero también puede ser colectivo: אָדָם puede ser «un hombre» o «la humanidad».',
+plural:'Suele ser más de uno, pero no siempre: אֱלֹהִים con verbo en singular es «Dios», y חַיִּים es «vida».',
+dual:'Se usa sobre todo con lo que va en pares, como ojos o manos, y con medidas («dos días»). En מַיִם, «agua», la forma no implica dos.',
+constructo:'Depende de lo que sigue, y la relación la decide el contexto: posesión, origen, materia, cualidad («monte de santidad», «monte santo»)… Si lo que sigue es definido, el conjunto también lo es.',
+sufijo:'El pronombre pegado lo hace definido: «mi libro» es «el libro mío». No siempre es posesión: también puede ser quien hace la acción o quien la recibe.',
+'nombre propio':'Ya es definido por sí mismo: por eso casi nunca lleva artículo.'}},
+PRE={ל:'Con ל suele decir para qué («para hacer»), completar a otro verbo o explicar cómo («haciendo»).',ב:'Con ב suele situar en el tiempo: «cuando», «mientras».',כ:'Con כ suele situar en el tiempo: «cuando», «en cuanto».',מ:'Con מִן puede ser «de», causa, punto de partida o lo que se evita («para no»).','':'Aquí no lleva una preposición pegada: funciona como un nombre o depende de la palabra anterior.'};
+function matiz(f,q){let t='';const o=q.ok[f];
+ if(f==1){t=MZ[1][o]||MZ[1][''];const a=q.inf?.qal,b=q.inf?.[o];if(o!='qal'&&a&&b&&a!=b)t+=` <b>En este verbo:</b> qal, «${a}»; ${o}, «${b}».`}
+ else if(f==2){t=MZ[2][o]||'';if(o=='infinitivo constructo')t+=' '+PRE[q.prep||'']}
+ else if(f==5)t=o=='nombre propio'?MZ[5][o]:/constructo/.test(o)?MZ[5][q.pron?'sufijo':'constructo']:MZ[5][o]||'';
+ return t?`<p class="mz"><b>Matiz:</b> ${heb(t)}</p>`:''}
+// SEN: la señal de cada forma y un modelo regular. No dicen cuál es la respuesta.
+const SEN={1:{qal:['Sin letras ni dagesh añadidos.','קָטַל','יִקְטֹל'],nifal:['נ al inicio; tras un prefijo, dagesh en la 1.ª letra.','נִקְטַל','יִקָּטֵל'],piel:['Dagesh en la 2.ª letra; shevá bajo el prefijo.','קִטֵּל','יְקַטֵּל'],pual:['Dagesh en la 2.ª letra y «u» en la 1.ª.','קֻטַּל','יְקֻטַּל'],hifil:['ה al inicio; «a» bajo el prefijo; a menudo, «i» larga.','הִקְטִיל','יַקְטִיל'],hofal:['«o» o «u» en el prefijo.','הָקְטַל','יָקְטַל'],hitpael:['ת antes de la raíz (הת, ית, מת) y dagesh en la 2.ª letra.','הִתְקַטֵּל','יִתְקַטֵּל'],
+hishtafel:['השת, o שת tras un prefijo.','הִשְׁתַּחֲוָה','יִשְׁתַּחֲוֶה'],polel:['«o» tras la 1.ª letra y la última repetida.','קוֹמֵם','יְקוֹמֵם'],polal:['Como el polel, con «a» al final.','קוֹמַם','יְקוֹמַם'],hitpolel:['הת y la última letra repetida.','הִתְקוֹמֵם','יִתְקוֹמֵם'],pilpel:['Dos consonantes que se repiten.','גִּלְגֵּל','יְגַלְגֵּל']},
+2:{perfecto:['La persona va al final; con «él», nada.','קָטַל'],weqatal:['ו + perfecto.','וְקָטַל'],imperfecto:['Preformativo al inicio: י, ת, א o נ.','יִקְטֹל'],wayyiqtol:['וַ + dagesh en el preformativo; ante א es וָ.','וַיִּקְטֹל'],yusivo:['Como el imperfecto; a veces, más breve.','יַקְטֵל'],cohortativo:['Primera persona, normalmente con ־ָה al final.','אֶקְטְלָה'],imperativo:['Como el imperfecto, sin preformativo.','קְטֹל'],participio:['Sin persona. Qal: «o» tras la 1.ª letra; nifal: נ; los demás troncos: מ al inicio.','קֹטֵל'],'participio pasivo':['Solo en qal: וּ antes de la última letra.','קָטוּל'],'infinitivo constructo':['Sin persona; a menudo con ב, כ, ל o מ al inicio.','קְטֹל'],'infinitivo absoluto':['Sin persona; en qal, «a» larga y «o». No cambia.','קָטוֹל']},
+5:{singular:['La forma básica; muchos femeninos acaban en ־ָה.','סוּס'],plural:['־ִים o ־וֹת al final.','סוּסִים'],dual:['־ַיִם al final.','יָדַיִם'],'singular constructo':['Vocales a menudo más breves; ־ָה pasa a ־ַת.','דְּבַר'],'plural constructo':['־ֵי al final; con ־וֹת, no cambia el final.','דִּבְרֵי'],'dual constructo':['־ֵי al final.','יְדֵי'],'nombre propio':['Nombra a alguien o un lugar; casi nunca lleva artículo.','מֹשֶׁה']}},
+SP1={yo:['־תִּי','קָטַלְתִּי'],'tú (m.)':['־תָּ','קָטַלְתָּ'],'tú (f.)':['־תְּ','קָטַלְתְּ'],'él':['nada','קָטַל'],ella:['־ָה','קָטְלָה'],nosotros:['־נוּ','קָטַלְנוּ'],'ustedes (m.)':['־תֶּם','קְטַלְתֶּם'],'ustedes (f.)':['־תֶּן','קְטַלְתֶּן'],'ellos, ellas':['־וּ','קָטְלוּ']},
+SP2={yo:['א al inicio','אֶקְטֹל'],'tú (m.)':['ת al inicio','תִּקְטֹל'],'tú (f.)':['ת al inicio y ־ִי al final','תִּקְטְלִי'],'él':['י al inicio','יִקְטֹל'],ella:['ת al inicio','תִּקְטֹל'],nosotros:['נ al inicio','נִקְטֹל'],'ustedes (m.)':['ת al inicio y וּ al final','תִּקְטְלוּ'],'ustedes (f.)':['ת al inicio y ־נָה al final','תִּקְטֹלְנָה'],ellos:['י al inicio y וּ al final','יִקְטְלוּ'],ellas:['ת al inicio y ־נָה al final','תִּקְטֹלְנָה']},
+SP3={'tú (m.)':['nada','קְטֹל'],'tú (f.)':['־ִי al final','קִטְלִי'],'ustedes (m.)':['וּ al final','קִטְלוּ'],'ustedes (f.)':['־נָה al final','קְטֹלְנָה']},
+SP4={yo:['א al inicio y ־ָה al final','אֶקְטְלָה'],nosotros:['נ al inicio y ־ָה al final','נִקְטְלָה']},
+SP5={'masculino singular':['nada','קֹטֵל'],'femenino singular':['־ֶת o ־ָה al final','קֹטֶלֶת'],'masculino plural':['־ִים al final','קֹטְלִים'],'femenino plural':['־וֹת al final','קֹטְלוֹת']};
+const heb=s=>s.replace(/[\u05BE\u05D0-\u05EA][\u0591-\u05EA]*(?: [\u05D0-\u05EA][\u0591-\u05EA]*)*/g,m=>`<span class="he">${m}</span>`);
+// filas del cuadro: [nombre, señal, modelo…]
+function cuadro(f,q){let t,c,l,n='';
+ if(f==1){t='Tronco';c=['Señal','Modelo'];l=q.q[1].map(o=>{const x=SEN[1][o[0]]||['Tronco poco frecuente.','',''];return [o[0],x[0],x[1]&&x[1]+'<br>'+x[2]]});n='En cada modelo, arriba va el perfecto y abajo el imperfecto. Las guturales y la ר no admiten dagesh, y las letras débiles pueden caer: entonces deciden las vocales.'}
+ else if(f==2){t='Conjugación';c=['Señal','Modelo'];l=q.q[2].map(o=>[o[0],...(SEN[2][o[0]]||['',''])]);n='Modelos en qal; el del yusivo es hifil, donde se ve la forma breve. Las gramáticas discuten cuánto hay de tiempo y cuánto de aspecto en estas formas.'}
+ else if(f==3){const j=q.ok[2],T=/^(perfecto|weqatal)$/.test(j)?SP1:j=='imperativo'?SP3:j=='cohortativo'?SP4:/^participio/.test(j)?SP5:SP2;t=(T==SP5?'Género y número':'Persona')+': '+j;c=['Señal','Modelo'];l=q.q[3].map(o=>[o[0],...(T[o[0]]||SP2[o[0]]||['Forma poco frecuente.',''])]);
+  n=T==SP2?`«Tú (m.)» y «ella» se escriben igual: decide el contexto.${j=='imperfecto'?'':' Los modelos son del imperfecto.'}`:T==SP5?'Modelos en qal activo. En constructo, el final cambia: ־ִים pasa a ־ֵי.':'Modelos en qal.'}
+ else if(f==5){t='Sustantivos';c=['Señal','Modelo'];l=q.q[5].map(o=>[o[0],...(SEN[5][o[0]]||['',''])]);n='Algunos plurales no siguen el género: אָבוֹת, «padres», es masculino.'}
+ else if(f==6){t='Tipos de palabra';c=['Qué hace','Ejemplo'];l=q.q[6].map(o=>{const x=TIP.find(y=>y[0]==o[0]);return [o[0],x?.[4]||'',x?.[1]||'']})}
+ else if(f==9||f==10){const L=f==9?FUN:REL;t=f==9?'Función en la oración':'Relación entre oraciones';c=f==9?['Señal']:['Señal','Ejemplo'];l=L.map(o=>f==9?[o[0],o[1]]:[o[0],o[1],o[2]])}
+ else return null;return {t,c,l,n}}
 
 $('niv').onclick=e=>{const n=e.target.dataset.n;if(!n)return;G.nv=n;G.a={...NIV[n],i:G.a.i};S.x={};pinta()};
 for(const [i,k] of [['a-esp','esp'],['a-lec','lec']])$(i).onchange=e=>{G.a[k]=+e.target.checked;G.nv='';pinta()};
@@ -612,7 +695,9 @@ const vieja=d=>({p:'3',nv:d.nv,a:{...d.a,o:d.a.s},s:{3:{...vacio(),h:d.h.map(x=>
 claves=g=>{for(const [k,n] of Object.entries(PREP)){if(g.s[n]){g.s[k]=g.s[n];delete g.s[n]}if(g.p==n)g.p=k}return g};
 function empieza(d){let g=d&&(d.s||d.h)?d:N;const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){}};
  g=g||lee('raiz-texto-3')||lee('raiz-texto-2')||lee('raiz-texto-1');if(g&&Array.isArray(g.h))g=vieja(g);
- if(g&&g.s&&g.a)G=claves(g);const [i,c,v]=parte(G.p);if(!(i>=0&&v<=IDX[i][1][c-1]))G.p='Gen.1.3';if(!G.ini||!lista().includes(G.p)){G.ini=G.p;G.fin=null}cambia(G.p)}
+ if(g&&g.s&&g.a)G=claves(g);
+ // avances anteriores: se retiran las respuestas sobre el maqqef, que ya no se pregunta
+ for(const x of Object.values(G.s)){if(x.h)x.h=x.h.filter(k=>!k.startsWith('8-'));for(const o of [x.q,x.mal,x.no])if(o)for(const k of Object.keys(o))if(/^8(-|$)/.test(k))delete o[k]}const [i,c,v]=parte(G.p);if(!(i>=0&&v<=IDX[i][1][c-1]))G.p='Gen.1.3';if(!G.ini||!lista().includes(G.p)){G.ini=G.p;G.fin=null}cambia(G.p)}
 window.claude?.hot?.snapshot?.(()=>G);
 window.claude?.hot?.ready?window.claude.hot.ready(empieza):empieza(window.claude?.hot?.data);
 }</script><style>
