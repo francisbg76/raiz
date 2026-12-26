@@ -189,7 +189,7 @@ function ponPista(t,i,p){
 function pregunta(){
  const t=enCurso(),fin=!t;$('dock').classList.toggle('fin',fin);
  $('b-sal').disabled=$('res').disabled=fin||!!espera;$('s4').hidden=!varios()||!t||t.L=='Z';if(varios()&&t)$('s4').textContent=`Todo el versículo ${t.vs.split('.')[2]}`;$('des').disabled=!his.length;$('rei').disabled=!espera&&!T.some(t=>E.S[t.id]);$('sig').hidden=!espera&&!fin;$('ops').hidden=!!espera;$('msa').hidden=true;$('b-sal').setAttribute('aria-expanded','false');
- $('ops').classList.remove('forma');
+ $('ops').classList.remove('forma');$('pul').hidden=true;
  if(fin){$('dock').style.setProperty('--ca','var(--top)');
   const z=!E.on.Z&&SE.length;
   $('resu').innerHTML=marcador()+resumen();const rp=porRepasar().length;
@@ -201,8 +201,8 @@ function pregunta(){
  $('capt').textContent=(varios()&&t.vs?t.vs.split('.').slice(1).join(':')+' · ':'')+(t.vb?`Paso ${t.pasos.slice(0,i+1).filter(p=>!p.auto).length} de ${t.pasos.filter(p=>!p.auto).length}`:(p.k=='c'?nomPaso(t.L).split(':')[0]+': '+p.que:nomPaso(t.L)));
  $('tit').innerHTML=tapa(pon(E.modo=='q'?p.q:p.c,t),1);
  ponPista(t,i,p);
- if(espera){$('msg').innerHTML=`<p>${espera.salta?'<b>Respuesta:</b> ':''}${tapa(espera.n)}</p>${espera.gan&&E.pun?`<p class="gan">${espera.gan}</p>`:''}`;$('sig').textContent='Siguiente';return}
- $('ops').classList.toggle('forma',p.k=='c'||!!p.caso);
+ if(espera){$('msg').innerHTML=`<p>${espera.salta?'<b>Respuesta:</b> ':''}${tapa(espera.n)}</p>${espera.mz?`<p class="mz"><b>Matiz:</b> ${espera.mz}</p>`:''}${espera.gan&&E.pun?`<p class="gan">${espera.gan}</p>`:''}`;$('sig').textContent='Siguiente';return}
+ $('ops').classList.toggle('forma',p.k=='c'||!!p.caso);$('pul').hidden=!(p.k=='c'||!t.vb&&!i&&/^[Pp]$/.test(t.x[0])||t.vb&&'tvmp'.includes(p.k));
  const op=p.o.map((o,k)=>({...o,k})),l=p.mez?mezcla(op,t.id+i):op;
  $('ops').innerHTML=l.map(o=>opcion(o,mal.has(o.k)?' class="no"':'')).join('');
  $('msg').innerHTML='';
@@ -295,12 +295,31 @@ function avanza(t,i,{sk=false,el=null,n=null,salta=false}={}){
   if(pas)confeti();
   gan=[`+${g}`,vb.pal>va.pal?`palabra sin fallos +${vb.pal-va.pal}`:'',vb.ver>va.ver?`versículo ${varios()?vb.nv+' ':''}completo +${vb.ver-va.ver}`:'',c1.pas>c0.pas?`pasaje completo +${c1.pas-c0.pas}`:''].filter(Boolean).join(' · ');
  }
- mal.clear();espera=n?{id:t.id,i,n,salta,gan}:null;if(!n&&hecha(t))E.niv=null;pinta(!!n);if(espera)$('sig').focus({preventScroll:true});
+ mal.clear();espera=n?{id:t.id,i,n,salta,gan,mz:matiz(t,i)}:null;if(!n&&hecha(t))E.niv=null;pinta(!!n);if(espera)$('sig').focus({preventScroll:true});
 }
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.f){foto();if(b.dataset.f=='rp'){for(const t of porRepasar()){E.S[t.id]={i:0,sk:{},f:E.on[t.L]?0:1};borra(t)}E.foco=E.niv=null;limpia();previo=null;pinta()}else if(b.dataset.f=='Z'){E.on.Z=1;E.niv=null;pinta()}else{for(const t of T){delete E.S[t.id];borra(t)}E.foco=E.niv=null;pinta();$('dlg').showModal()}return}
  const t=actual(),i=eff(t),p=t.pasos[i],k=+b.dataset.o,o=p.o[k];
  if(o.ok)avanza(t,i,{el:p.lib?k:null,n:p.n+grave(t,i)});else{mal.add(k);anota(t,i,'f');guardar();b.className='no';$('msg').innerHTML=`<p><b>Todavía no.</b> ${tapa(pon(o.no||'',t))}</p>`}};
+// ---- dejar pulsada una opción: cuadro con la señal de cada forma
+let crono=0,desde=null,traga=0;const NG='SM SF SN PM PF PN'.split(' ');
+function senC(c,n,g){for(const x of $('sen-c').querySelectorAll('[data-c]')){const on=x.dataset.c==c&&(c=='V'||x.dataset.g[0]==n&&(!g||x.dataset.g[1]==g));x.classList.toggle('on',on)}
+ for(const x of $('sen-c').querySelectorAll('[data-fc]'))x.classList.toggle('med',x.dataset.fc==c);for(const x of $('sen-c').querySelectorAll('[data-cg]'))x.classList.toggle('med',c!='V'&&x.dataset.cg[0]==n&&(!g||!x.dataset.cg[1]||x.dataset.cg[1]==g));
+ $('sen-n').innerHTML=`<b>${CASOS[c]}${n&&c!='V'?' '+NUMEROS[n]:''}${g&&c!='V'?' '+GENEROS[g]:''}.</b> ${SENC[c]}`}
+function senales(b){if(espera)return false;const t=actual();if(!t)return false;const k=+b.dataset.o,D=cuadro(t,eff(t));if(!D)return false;$('sen').style.setProperty('--c',`var(--${colT(t,eff(t))})`);$('sen-t').textContent=D.t;
+ if(D.rej){const V=D.rej.some(r=>r[0]=='V');$('sen-c').className='rej';
+  $('sen-c').innerHTML=`<thead><tr><td rowspan="2"></td><th scope="colgroup" colspan="3" data-cg="S">singular</th><th scope="colgroup" colspan="3" data-cg="P">plural</th></tr><tr>${NG.map(x=>`<th scope="col" data-cg="${x}"><abbr title="${GENEROS[x[1]]}">${{M:'m.',F:'f.',N:'n.'}[x[1]]}</abbr></th>`).join('')}</tr></thead><tbody>${[...'NGDA'].map(c=>`<tr><th scope="row" data-fc="${c}">${CASOS[c]}</th>${NG.map(x=>`<td lang="grc" data-c="${c}" data-g="${x}">${ARTIC[x[1]+x[0]][c].normalize('NFD').replace('\u0300','\u0301').normalize('NFC')}</td>`).join('')}</tr>`).join('')}${V?`<tr><th scope="row" data-fc="V">Vocativo</th><td colspan="6" data-c="V" data-g="">sin artículo propio</td></tr>`:''}</tbody>`;
+  senC(...D.rej[k])}
+ else{$('sen-c').className='';$('sen-n').textContent=D.n;$('sen-c').innerHTML=`<thead><tr><th scope="col">Forma</th>${D.c.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${(D.ord||D.l.map((_,i)=>i)).map(i=>[D.l[i],i]).map(([r,i])=>`<tr data-k="${i}"${i==k?' class="on" aria-current="true"':''}><th scope="row">${r[0]}</th>${r.slice(1).map((x,z)=>`<td${z?' class="md" lang="grc"':''}>${x}</td>`).join('')}</tr>`).join('')}</tbody>`}
+ $('sen').showModal();$('sen').scrollTop=0;$('sen').querySelector('.on')?.scrollIntoView({block:'nearest'});return true}
+$('ops').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-o]');clearTimeout(crono);if(!b||e.button)return;desde=[e.clientX,e.clientY];crono=setTimeout(()=>{crono=0;if(senales(b))traga=1},450)});
+addEventListener('pointermove',e=>{if(crono&&desde&&Math.hypot(e.clientX-desde[0],e.clientY-desde[1])>10){clearTimeout(crono);crono=0}});
+for(const t of ['pointerup','pointercancel'])addEventListener(t,()=>{clearTimeout(crono);crono=0;if(traga)setTimeout(()=>traga=0,120)});
+// al soltar el dedo no se responde ni se cierra el cuadro
+addEventListener('click',e=>{if(traga){traga=0;e.stopPropagation();e.preventDefault()}},true);
+$('ops').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-o]');if(!b)return;if($('sen').open||senales(b))e.preventDefault()});
+$('sen-c').onclick=e=>{const d=e.target.closest('[data-c]'),r=e.target.closest('tr[data-k]');if(d)return senC(d.dataset.c,d.dataset.g[0],d.dataset.g[1]);if(r)for(const x of $('sen-c').querySelectorAll('tr[data-k]')){x.classList.toggle('on',x==r);x==r?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')}};
+$('sen-x').onclick=()=>$('sen').close();$('sen').onclick=e=>{if(e.target==$('sen'))$('sen').close()};
 const siguiente=()=>{if(espera){const t=enCurso();limpia();if(hecha(t))E.niv=null;pinta()}else if(!actual()){mueveVerso(1)}};
 $('sig').onclick=siguiente;
 $('res').onclick=()=>{const t=actual(),i=eff(t),p=t.pasos[i];if(p.lib){$('msg').innerHTML='<p>Esta pregunta no tiene una respuesta correcta. Puedes saltarla.</p>';return}
@@ -367,7 +386,7 @@ $('b-son').onclick=()=>{E.son=!E.son;if(E.son)suena('ok');pinta()};$('c-son').on
 $('oir').onclick=e=>{const k=e.target.dataset.s;if(k)suena(k);if(k=='pasaje')confeti()};
 $('mo').onclick=e=>{const m=e.target.dataset.m;if(!m)return;E.modo=m;pinta()};
 $('glo').onchange=e=>{E.glo=e.target.value;pinta()};$('fun').onchange=e=>{E.fun=e.target.checked;pinta()};$('esp').onchange=e=>{E.esp=e.target.checked;pinta()};$('c-pis').onchange=e=>{E.pis=e.target.checked;pinta()};
-document.addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='Escape')$('msa').hidden=true;if(/^[1-9]$/.test(e.key)&&!$('ops').hidden)$('ops').querySelectorAll('[data-o],[data-f]')[e.key-1]?.click()});
+document.addEventListener('keydown',e=>{if($('dlg').open||$('sen').open||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='Escape')$('msa').hidden=true;if(/^[1-9]$/.test(e.key)&&!$('ops').hidden)$('ops').querySelectorAll('[data-o],[data-f]')[e.key-1]?.click()});
 // ---- arranque
 const inicia=async d=>{let g=d&&d.S?d:null,v=null;if(!g)try{g=JSON.parse(localStorage.getItem('raiz-griego-2'));v=JSON.parse(localStorage.getItem('raiz-griego'))}catch{}
  if(g&&g.S&&g.on)E={...nuevo(),...g,on:Object.fromEntries(Object.keys(TODO).map(k=>[k,k in g.on?g.on[k]:TODO[k]]))};

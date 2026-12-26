@@ -408,8 +408,8 @@ function coloca(f,w){let mz='';S.h.push(f+'-'+w);nuevo=f+'-'+w;const ver=f<8&&W[
  if(f<9&&fase()>8){nuevo='fin';if(!P.o.length&&!P.u.length)S.m=mz;const n=K.reduce((s,w)=>s+W[w].l.filter(x=>x[4]).length,0);
   S.m=mz+`<p><b>Texto completo, como en el Códice de Leningrado.</b> ${n?`Se ${n>1?'retiraron las '+n+' letras caídas':'retiró la letra caída'} y aparecieron`:'Aparecieron'} los acentos${P.paseq.length?' y el páseq, la raya vertical que separa dos palabras':''}. ${P.maq.length?`El guion que ves es el maqqef: une palabras que se leen juntas. `:''}${fase()<11?'Ahora toca ver qué hace cada palabra en la oración.':''}</p>`}}
 // ---- marcas exegéticas: lista y orden de Barrick (Study Notes, 82-86); nombres y explicaciones en español, propuesta para revisar
-const BAR=[['Wayyiqtol y weqatal','v',0,'El wayyiqtol encadena acciones; el weqatal relaciona ideas entre sí.','¿Qué viene antes y qué después?'],
-['Cláusula disyuntiva','d',1,'Empieza con <span class="he">ו</span> y una palabra que no es el verbo. Interrumpe la cadena.','¿Contrasta («pero») o da información de fondo?'],
+const BAR=[['Wayyiqtol y weqatal','v',0,'El wayyiqtol hace avanzar el relato; el weqatal suele continuar un futuro o una instrucción, o expresar costumbre.','¿Qué viene antes y qué después?'],
+['Cláusula disyuntiva','d',1,'Empieza con <span class="he">ו</span> y una palabra que no es el verbo. Suele apartarse de la cadena de hechos, pero el orden solo da la pista: la función la decide el contexto.','¿Contrasta («pero»), da información de fondo o abre una escena?'],
 ['Wayehí o wehayá','d',1,'Abre una sección nueva; a veces ni se traduce.','¿Qué parte empieza aquí?'],
 ['Verbo modal','v',0,'Imperativo, yusivo o cohortativo: expresa voluntad. Algunos modales no tienen forma propia y aquí no salen.','¿Quién quiere qué, y de quién? ¿Orden, ruego o deseo?'],
 ['Participio de futuro inminente','v',1,'Un participio después de <span class="he">הִנֵּה</span>: puede anunciar algo que está por ocurrir.','¿Está a punto de pasar, o ya está pasando?'],
